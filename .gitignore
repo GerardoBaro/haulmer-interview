@@ -1,0 +1,13 @@
+# Enunciado del caso: se mantiene solo en local
+/Caso*.pdf
+
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+/server/.data/
+*.log
+.DS_Store
+.worktrees/

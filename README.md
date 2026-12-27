@@ -1,0 +1,38 @@
+# Caso práctico CoWorker
+
+Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
+
+**Estado:** investigación lista. Faltan la elección, el análisis y el prototipo.
+
+## Documentos
+
+| Documento | Contenido |
+| --- | --- |
+| [Ecosistema de Haulmer](docs/01-ecosistema-haulmer.md) | Productos, estrategia, competencia, restricciones e implicancias |
+| [Arquitectura](docs/02-arquitectura.md) | Estructura del repositorio y stack propuestos |
+
+## Cómo correr el proyecto
+
+Pendiente.
+
+## Actores incluidos
+
+Pendiente.
+
+## Decisiones principales
+
+Pendiente.
+
+## Uso de IA
+
+Pendiente: en qué se usó y qué hubo que corregir.
+
+## Tiempo por etapa
+
+| Etapa | Tiempo |
+| --- | --- |
+| Análisis: matriz y elección | |
+| Diseño del prototipo (qué construir y cómo) | |
+| Desarrollo del prototipo | |
+| README y preparación de la presentación | |
+| **Total** | |
