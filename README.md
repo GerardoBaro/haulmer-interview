@@ -9,7 +9,8 @@ Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 | Documento | Contenido |
 | --- | --- |
 | [Ecosistema de Haulmer](docs/01-ecosistema-haulmer.md) | Productos, estrategia, competencia, restricciones e implicancias |
-| [Arquitectura](docs/02-arquitectura.md) | Estructura del repositorio y stack propuestos |
+| [Arquitectura](docs/02-arquitectura.md) | Stack y estructura del repositorio |
+| [Decisiones](docs/03-decisiones.md) | Matriz, elección y supuestos de la Parte A |
 
 ## Cómo correr el proyecto
 

@@ -1,41 +1,37 @@
 # Arquitectura
 
-**Estado: propuesta.** Falta confirmar la opción elegida y el stack. No hay código todavía.
+El stack está decidido. El código se crea cuando elijamos la opción.
 
-## Estructura del repositorio
+## Stack
+
+| Capa | Elección |
+| --- | --- |
+| Interfaz | React con React Router |
+| API | Hono sobre Cloudflare Workers |
+| Base de datos | D1 (SQLite), en local |
+| Herramientas | TypeScript, Bun, Vite y la CLI `cf` |
+
+Es el stack que ya uso en otros proyectos. CoWorker usa React con Express y PostgreSQL, según su [aviso de empleo](https://www.takealuk.com/job_offers/full-stack-software-engineer-haulmer-chile). El caso deja el stack a libre elección.
+
+El prototipo corre en local con `cf dev`. No requiere deploy.
+
+## Estructura
 
 ```text
 .
-├── README.md        # Entrega: cómo correrlo, actores, decisiones, IA y tiempos
-├── docs/            # Investigación, análisis y arquitectura
-├── server/          # API, reglas de negocio y base de datos
-│   ├── src/
-│   │   ├── domain/        # Reglas puras, sin HTTP ni SQL
-│   │   ├── routes/        # Endpoints de Express
-│   │   ├── integrations/  # Servicios externos simulados
-│   │   └── db/            # Esquema, consultas y datos de prueba
-│   └── test/
-└── web/             # React: una vista por actor
+├── README.md
+├── docs/                  # Investigación, arquitectura y decisiones
+├── presentacion/
+│   └── index.html         # Presentación de la Parte C, en un solo archivo
+├── app/                   # Interfaz en React
+├── server/                # API y reglas de negocio
+├── migrations/            # Esquema y datos de prueba de D1
+├── cloudflare.config.ts
+└── package.json
 ```
-
-`server/` y `web/` se crean cuando la elección esté cerrada.
-
-## Stack propuesto
-
-| Capa | Elección | Motivo |
-| --- | --- | --- |
-| Lenguaje | JavaScript | Es el que usa CoWorker, según su [aviso de empleo](https://www.takealuk.com/job_offers/full-stack-software-engineer-haulmer-chile) |
-| API | Node.js y Express | Ídem |
-| Interfaz | React con Vite | Ídem para React; Vite evita configuración |
-| Base de datos | PostgreSQL mediante PGlite | Mismo SQL sin instalar un servidor ni Docker |
-| Pruebas | `node:test` | Viene con Node.js |
-
-PGlite es PostgreSQL ejecutado dentro del proceso de Node.js. Sirve para un prototipo local; en producción se usaría un servidor PostgreSQL.
 
 ## Principios
 
-1. **Un solo comando para correrlo.** Quien evalúa no debería instalar nada aparte de Node.js.
-2. **Integraciones detrás de una interfaz.** El servicio simulado y el real comparten contrato, así que se reemplazan sin tocar las reglas.
-3. **El servidor decide.** Precios, totales y estados se calculan en la API, nunca en el navegador.
-4. **Los avisos externos son idempotentes.** Un aviso repetido no duplica pedidos ni cobros.
-5. **Dinero en enteros.** El peso chileno no usa decimales.
+1. El servidor calcula precios, totales y estados.
+2. Las integraciones externas se simulan detrás de una interfaz reemplazable.
+3. Los montos se guardan como enteros en CLP.
