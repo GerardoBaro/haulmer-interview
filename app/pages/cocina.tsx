@@ -1,40 +1,44 @@
-import { useState } from "react";
-import { enviar, type ItemCocina, useDatos } from "../api.ts";
-import { minutos } from "../formato.ts";
+import { enviar, type ItemCocina, useAccion, useDatos } from "../api.ts";
+import { Fallo, Titulo } from "../componentes.tsx";
+import { lugar, minutos } from "../formato.ts";
+
+const DEMORA = 15;
 
 export function Cocina() {
   const { data: items, error, recargar } = useDatos<ItemCocina[]>("/cocina");
-  const [fallo, setFallo] = useState("");
+  const { ocupado, fallo, ejecutar } = useAccion();
 
-  // Una comanda agrupa lo que una mesa envió al mismo tiempo.
+  // Una comanda agrupa lo que un pedido envió al mismo tiempo.
   const comandas = Object.values(Object.groupBy(items ?? [], (i) => `${i.order_id}-${i.sent_at}`)) as ItemCocina[][];
-
-  const listo = async (id: number) => {
-    try {
-      await enviar(`/cocina/${id}/listo`);
-      setFallo("");
-      await recargar();
-    } catch (e) {
-      setFallo((e as Error).message);
-    }
-  };
+  const totales = Object.entries(Object.groupBy(items ?? [], (i) => i.name))
+    .map(([nombre, is]) => ({ nombre, n: is!.reduce((s, i) => s + i.qty, 0) }))
+    .sort((a, b) => b.n - a.n);
+  const listo = (is: ItemCocina[]) => ejecutar(async () => (await enviar("/cocina/listo", { ids: is.map((i) => i.id) }), await recargar()));
 
   return (
     <>
-      <div className="titulo">
-        <h1>Cocina</h1>
-      </div>
-      {(error || fallo) && <p role="alert">{error || fallo}</p>}
+      <Titulo>Cocina</Titulo>
+      <Fallo>{error || fallo}</Fallo>
       {items && !items.length && <p className="vacio">No hay platos pendientes.</p>}
+      {totales.length > 0 && (
+        <ul className="por-preparar" aria-label="Total por preparar">
+          {totales.map((t) => (
+            <li key={t.nombre}>
+              <b>{t.n}</b> {t.nombre}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="comandas">
         {comandas.map((c) => {
           const primero = c[0]!;
+          const min = minutos(primero.sent_at);
           return (
             <article key={`${primero.order_id}-${primero.sent_at}`} className="papel comanda">
               <header>
-                <h2>{`Mesa ${primero.table_name}`}</h2>
+                <h2>{lugar(primero)}</h2>
                 <span>
-                  {primero.waiter}, {minutos(primero.sent_at)} min
+                  {primero.waiter}, <span className={min >= DEMORA ? "atrasada" : undefined}>{min} min</span>
                 </span>
               </header>
               <ul>
@@ -45,12 +49,17 @@ export function Cocina() {
                       <b>{i.name}</b>
                       {i.note && <mark>{i.note}</mark>}
                     </span>
-                    <button type="button" onClick={() => listo(i.id)} aria-label={`${i.name} listo`}>
+                    <button type="button" disabled={ocupado} onClick={() => listo([i])} aria-label={`${i.name} listo`}>
                       Listo
                     </button>
                   </li>
                 ))}
               </ul>
+              {c.length > 1 && (
+                <button type="button" className="principal" disabled={ocupado} onClick={() => listo(c)}>
+                  Todo listo
+                </button>
+              )}
             </article>
           );
         })}

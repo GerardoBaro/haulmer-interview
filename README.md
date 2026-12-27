@@ -21,7 +21,7 @@ bun install
 bun run dev
 ```
 
-Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, al pie de la página. Todo corre en local, sin cuentas ni claves.
+Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, en el menú. Todo corre en local, sin cuentas ni claves.
 
 `bun test` prueba la API y `bun run typecheck` revisa los tipos.
 
@@ -29,10 +29,12 @@ Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, al
 
 | Actor | Qué hace |
 | --- | --- |
-| Garzón | Toma el pedido de una mesa y lo envía a cocina |
-| Cocina | Ve las comandas y marca lo que está listo |
-| Caja | Cobra la mesa con tarjeta o efectivo (simulado) |
-| Dueño | Ve las ventas del día por plato y por garzón |
+| Garzón | Ve el salón, abre mesas o pedidos para llevar, envía comandas, anula platos pendientes y cambia de mesa |
+| Cocina | Ve las comandas por orden de llegada, marca lo que está listo y avisa qué platos se agotaron |
+| Caja | Abre y cierra la caja, registra ingresos y retiros, cobra con tarjeta o efectivo (simulado) y revisa ventas |
+| Dueña | Ve los reportes, administra la carta y puede entrar a todas las pantallas |
+
+Se cambia de persona en **Usando como**. Eso ordena las pantallas de cada rol, pero no es un control de acceso: el prototipo no tiene login.
 
 Son los actores de la plataforma base. La opción elegida puede sumar otros.
 

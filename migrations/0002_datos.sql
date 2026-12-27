@@ -7,9 +7,10 @@ INSERT INTO staff (id, name, role) VALUES
   (5, 'Mei', 'caja'),
   (6, 'Sra. Chen', 'dueno');
 
-INSERT INTO tables (id, name, seats) VALUES
-  (1, '1', 2), (2, '2', 2), (3, '3', 4), (4, '4', 4),
-  (5, '5', 4), (6, '6', 6), (7, '7', 8), (8, '8', 10);
+INSERT INTO tables (id, name, zone, seats) VALUES
+  (1, '1', 'Salón', 2), (2, '2', 'Salón', 2), (3, '3', 'Salón', 4), (4, '4', 'Salón', 4),
+  (5, '5', 'Salón', 4), (6, '6', 'Salón', 6), (7, '7', 'Salón', 8), (8, '8', 'Salón', 10),
+  (9, '9', 'Terraza', 2), (10, '10', 'Terraza', 2), (11, '11', 'Terraza', 4), (12, '12', 'Terraza', 4);
 
 INSERT INTO dishes (id, category, name, price) VALUES
   (1, 'Entradas', 'Arrollado primavera', 4900),
@@ -23,4 +24,12 @@ INSERT INTO dishes (id, category, name, price) VALUES
   (9, 'Arroz y fideos', 'Fideos salteados con camarón', 9200),
   (10, 'Arroz y fideos', 'Arroz blanco', 2500),
   (11, 'Bebidas', 'Té jazmín', 2200),
-  (12, 'Bebidas', 'Bebida en lata', 2000);
+  (12, 'Bebidas', 'Bebida en lata', 2000),
+  (13, 'Entradas', 'Empanaditas de queso', 4200),
+  (14, 'Platos', 'Pato asado', 15900),
+  (15, 'Platos', 'Camarones al ajillo', 12900),
+  (16, 'Platos', 'Tofu con verduras', 7900),
+  (17, 'Arroz y fideos', 'Fideos con carne', 8700),
+  (18, 'Bebidas', 'Cerveza', 3500),
+  (19, 'Postres', 'Plátano frito con miel', 3800),
+  (20, 'Postres', 'Helado', 3200);

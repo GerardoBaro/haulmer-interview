@@ -1,6 +1,6 @@
 # Arquitectura
 
-El stack está decidido y la plataforma base está construida: mesas, comandas, cocina, caja y ventas del día. La función de la opción elegida se agrega encima.
+El stack está decidido y la plataforma base está construida: salón, pedidos para llevar, cocina, cobro, turno de caja, ventas, carta y reportes. La función de la opción elegida se agrega encima.
 
 ## Stack
 

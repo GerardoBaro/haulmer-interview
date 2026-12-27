@@ -1,85 +1,119 @@
 import { useState } from "react";
-import { enviar, type Item, type Mesa, useDatos } from "../api.ts";
-import { Cuenta } from "../cuenta.tsx";
-import { pesos } from "../formato.ts";
+import { Link, useSearchParams } from "react-router";
+import { enviar, type EstadoCaja, type Pedido, type PedidoCompleto, useAccion, useDatos } from "../api.ts";
+import { Comprobante, Cuenta, Dialogo, Fallo, Titulo } from "../componentes.tsx";
+import { leerMonto, lugar, pesos } from "../formato.ts";
 
 export function Caja() {
-  const { data: mesas, error, recargar } = useDatos<Mesa[]>("/mesas");
-  const [elegida, setElegida] = useState<number>();
-  const [aviso, setAviso] = useState("");
-  const abiertas = mesas?.filter((m) => m.order_id) ?? [];
-  const mesa = abiertas.find((m) => m.id === elegida) ?? abiertas[0];
-
+  const [params, setParams] = useSearchParams();
+  const { data: abiertos, error, recargar } = useDatos<Pedido[]>("/pedidos/abiertos");
+  const { data: caja } = useDatos<EstadoCaja>("/caja");
+  const [pagado, setPagado] = useState<number>();
+  const pedido = abiertos?.find((p) => p.id === Number(params.get("pedido"))) ?? abiertos?.[0];
   return (
     <>
-      <div className="titulo">
-        <h1>Caja</h1>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {aviso && <p role="status">{aviso}</p>}
-      {mesas && !mesa && <p className="vacio">No hay mesas por cobrar.</p>}
-      {mesa && (
+      <Titulo>Cobrar</Titulo>
+      <Fallo>{error}</Fallo>
+      {caja && !caja.actual && (
+        <p className="aviso">
+          La caja está cerrada. <Link to="/turno">Ábrela</Link> para poder cobrar.
+        </p>
+      )}
+      {abiertos && !pedido && <p className="vacio">No hay pedidos por cobrar.</p>}
+      {pedido && (
         <div className="dos-columnas">
-          <ul className="por-cobrar">
-            {abiertas.map((m) => (
-              <li key={m.id}>
-                <button type="button" aria-pressed={m.id === mesa.id} onClick={() => setElegida(m.id)}>
-                  <span className="numero">{m.name}</span>
-                  <span>
-                    {m.waiter}
-                    <small>{m.pending ? "En cocina" : "Lista para cobrar"}</small>
-                  </span>
-                  <span className="monto">{pesos(m.total)}</span>
+          <ul className="filas">
+            {abiertos!.map((p) => (
+              <li key={p.id}>
+                <button type="button" aria-pressed={p.id === pedido.id} onClick={() => setParams({ pedido: String(p.id) }, { replace: true })}>
+                  <strong>{lugar(p)}</strong>
+                  <span>{p.pending ? "En cocina" : "Por cobrar"}</span>
+                  <span className="monto">{pesos(p.total)}</span>
                 </button>
               </li>
             ))}
           </ul>
           <Cobro
-            key={mesa.order_id}
-            mesa={mesa}
+            key={pedido.id}
+            id={pedido.id}
+            cerrada={!caja?.actual}
             alCobrar={() => {
-              setAviso(`Mesa ${mesa.name} pagada: ${pesos(mesa.total)}.`);
-              setElegida(undefined);
+              setPagado(pedido.id);
+              setParams({}, { replace: true });
               recargar();
             }}
           />
         </div>
       )}
+      {pagado && <Pagado id={pagado} cerrar={() => setPagado(undefined)} />}
     </>
   );
 }
 
-function Cobro({ mesa, alCobrar }: { mesa: Mesa; alCobrar: () => void }) {
-  const { data: items } = useDatos<Item[]>(`/mesas/${mesa.id}/items`);
-  const [cobrando, setCobrando] = useState(false);
-  const [fallo, setFallo] = useState("");
+export function Pagado({ id, cerrar }: { id: number; cerrar: () => void }) {
+  const { data, error } = useDatos<PedidoCompleto>(`/pedidos/${id}`);
+  return (
+    <Dialogo titulo="Comprobante" cerrar={cerrar}>
+      <Fallo>{error}</Fallo>
+      {data && <Comprobante pedido={data} />}
+      <button type="button" onClick={() => print()}>
+        Imprimir
+      </button>
+    </Dialogo>
+  );
+}
 
-  const cobrar = async (method: "card" | "cash") => {
-    setCobrando(true);
-    try {
-      await enviar(`/pedidos/${mesa.order_id}/cobro`, { method });
-      alCobrar();
-    } catch (e) {
-      setFallo((e as Error).message);
-      setCobrando(false);
-    }
-  };
-  const bloqueado = cobrando || mesa.pending > 0;
+function Cobro({ id, cerrada, alCobrar }: { id: number; cerrada: boolean; alCobrar: () => void }) {
+  const { data: p, error } = useDatos<PedidoCompleto>(`/pedidos/${id}`);
+  const { ocupado, fallo, ejecutar } = useAccion();
+  const [method, setMethod] = useState<"card" | "cash">("card");
+  const [recibido, setRecibido] = useState("");
+  if (!p) return <Fallo>{error}</Fallo>;
+
+  const monto = leerMonto(recibido);
+  const vuelto = monto === null ? null : monto - p.total;
+  const billetes = [...new Set([p.total, ...[5000, 10000, 20000].map((b) => Math.ceil(p.total / b) * b)])];
+  const listo = !cerrada && !p.pending && !ocupado && (method === "card" || (vuelto !== null && vuelto >= 0));
+  const cobrar = () => ejecutar(async () => (await enviar(`/pedidos/${id}/cobro`, { method, received: monto }), alCobrar()));
 
   return (
     <aside className="papel">
-      <h2>{`Mesa ${mesa.name}`}</h2>
-      {items && <Cuenta items={items} />}
-      {mesa.pending > 0 && <p className="vacio">Se puede cobrar cuando cocina termine.</p>}
-      <div className="acciones">
-        <button type="button" className="principal" disabled={bloqueado} onClick={() => cobrar("card")}>
-          Cobrar con tarjeta
+      <h2>{lugar(p)}</h2>
+      <Cuenta items={p.items.filter((i) => i.status !== "cancelled")} total={p.total} />
+      {p.pending > 0 && <p className="vacio">Se puede cobrar cuando cocina termine.</p>}
+      <div className="opciones" role="group" aria-label="Medio de pago">
+        <button type="button" aria-pressed={method === "card"} onClick={() => setMethod("card")}>
+          Tarjeta
         </button>
-        <button type="button" disabled={bloqueado} onClick={() => cobrar("cash")}>
-          Cobrar en efectivo
+        <button type="button" aria-pressed={method === "cash"} onClick={() => setMethod("cash")}>
+          Efectivo
         </button>
       </div>
-      {fallo && <p role="alert">{fallo}</p>}
+      {method === "cash" && (
+        <>
+          <label className="campo">
+            Efectivo recibido
+            <input inputMode="numeric" value={recibido} onChange={(e) => setRecibido(e.target.value)} />
+          </label>
+          <div className="opciones">
+            {billetes.map((b) => (
+              <button key={b} type="button" onClick={() => setRecibido(String(b))}>
+                {pesos(b)}
+              </button>
+            ))}
+          </div>
+          {vuelto !== null && (
+            <p className="total">
+              <span>{vuelto < 0 ? "Falta" : "Vuelto"}</span>
+              <strong>{pesos(Math.abs(vuelto))}</strong>
+            </p>
+          )}
+        </>
+      )}
+      <button type="button" className="principal" disabled={!listo} onClick={cobrar}>
+        Cobrar {pesos(p.total)}
+      </button>
+      <Fallo>{fallo || error}</Fallo>
     </aside>
   );
 }
