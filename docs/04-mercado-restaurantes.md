@@ -70,10 +70,10 @@ Modelo general, armado con las fuentes de esta página y conocimiento común del
 
 ## 6. Efecto en la matriz
 
-- **Opción 5 (proveedores):** baja su mayor riesgo, convencer proveedores. También baja su aporte al ecosistema, porque ya no suma actores ni pagos a TUU: sugerimos **4 en vez de 5** (total 14). La matriz no se ha cambiado.
-- **Opción 4 (delivery):** existe venta digital propia, pero en comida rápida es menos de la mitad que la de plataformas. El desafío es atraer pedidos, no solo recibirlos.
-- **Opción 3 (turnos):** la ley de 40 horas la hace más urgente que lo que refleja su puntaje, pero sigue sin sumar ventas ni actores.
-- **Opción 2 (garzón):** los equipos más chicos refuerzan su valor.
+- **Opción 2 (garzón): sube de 16 a 17.** Con equipos más chicos y menos horas, ahorrar viajes facilita más el trabajo.
+- **Opción 4 (delivery): baja de 15 a 14.** En comida rápida, la venta digital propia es menos de la mitad que la de plataformas. El desafío es atraer pedidos, no solo recibirlos.
+- **Opción 5 (proveedores): baja de 15 a 14.** Ya no suma proveedores ni pagos a TUU. A cambio, Openfactura la hace más fácil de construir y elimina su mayor riesgo, convencer proveedores.
+- **Opción 3 (turnos): sin cambios.** La ley de 40 horas la hace más urgente, pero sigue sin sumar ventas ni actores.
 
 ## 7. Qué preguntar a un restaurante
 
