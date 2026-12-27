@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { enviar, type Item, type Mesa, useDatos } from "../api.ts";
 import { Cuenta } from "../cuenta.tsx";
-import { pesos, useIdioma } from "../idioma.tsx";
+import { pesos } from "../formato.ts";
 
 export function Caja() {
-  const { t } = useIdioma();
   const { data: mesas, error, recargar } = useDatos<Mesa[]>("/mesas");
   const [elegida, setElegida] = useState<number>();
   const [aviso, setAviso] = useState("");
@@ -14,11 +13,11 @@ export function Caja() {
   return (
     <>
       <div className="titulo">
-        <h1>{t("Caja", "收银")}</h1>
+        <h1>Caja</h1>
       </div>
       {error && <p role="alert">{error}</p>}
       {aviso && <p role="status">{aviso}</p>}
-      {mesas && !mesa && <p className="vacio">{t("No hay mesas por cobrar.", "暂无待收款桌台。")}</p>}
+      {mesas && !mesa && <p className="vacio">No hay mesas por cobrar.</p>}
       {mesa && (
         <div className="dos-columnas">
           <ul className="por-cobrar">
@@ -28,7 +27,7 @@ export function Caja() {
                   <span className="numero">{m.name}</span>
                   <span>
                     {m.waiter}
-                    <small>{m.pending ? t("En cocina", "制作中") : t("Lista para cobrar", "可收款")}</small>
+                    <small>{m.pending ? "En cocina" : "Lista para cobrar"}</small>
                   </span>
                   <span className="monto">{pesos(m.total)}</span>
                 </button>
@@ -39,7 +38,7 @@ export function Caja() {
             key={mesa.order_id}
             mesa={mesa}
             alCobrar={() => {
-              setAviso(t(`Mesa ${mesa.name} pagada: ${pesos(mesa.total)}.`, `${mesa.name} 号桌已付款：${pesos(mesa.total)}`));
+              setAviso(`Mesa ${mesa.name} pagada: ${pesos(mesa.total)}.`);
               setElegida(undefined);
               recargar();
             }}
@@ -51,7 +50,6 @@ export function Caja() {
 }
 
 function Cobro({ mesa, alCobrar }: { mesa: Mesa; alCobrar: () => void }) {
-  const { t } = useIdioma();
   const { data: items } = useDatos<Item[]>(`/mesas/${mesa.id}/items`);
   const [cobrando, setCobrando] = useState(false);
   const [fallo, setFallo] = useState("");
@@ -70,15 +68,15 @@ function Cobro({ mesa, alCobrar }: { mesa: Mesa; alCobrar: () => void }) {
 
   return (
     <aside className="papel">
-      <h2>{t(`Mesa ${mesa.name}`, `${mesa.name} 号桌`)}</h2>
+      <h2>{`Mesa ${mesa.name}`}</h2>
       {items && <Cuenta items={items} />}
-      {mesa.pending > 0 && <p className="vacio">{t("Se puede cobrar cuando cocina termine.", "厨房完成后方可收款。")}</p>}
+      {mesa.pending > 0 && <p className="vacio">Se puede cobrar cuando cocina termine.</p>}
       <div className="acciones">
         <button type="button" className="principal" disabled={bloqueado} onClick={() => cobrar("card")}>
-          {t("Cobrar con tarjeta", "刷卡收款")}
+          Cobrar con tarjeta
         </button>
         <button type="button" disabled={bloqueado} onClick={() => cobrar("cash")}>
-          {t("Cobrar en efectivo", "现金收款")}
+          Cobrar en efectivo
         </button>
       </div>
       {fallo && <p role="alert">{fallo}</p>}

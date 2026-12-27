@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { enviar, type Item, type Mesa, type Persona, type Plato, useDatos } from "../api.ts";
 import { Cuenta } from "../cuenta.tsx";
-import { minutos, pesos, useIdioma } from "../idioma.tsx";
+import { minutos, pesos } from "../formato.ts";
 
 type Catalogo = { staff: Persona[]; dishes: Plato[] };
 
@@ -13,16 +13,15 @@ function useGarzon() {
 }
 
 export function Mesas() {
-  const { t } = useIdioma();
   const { data: mesas, error } = useDatos<Mesa[]>("/mesas");
   const { data: catalogo } = useDatos<Catalogo>("/catalogo");
   const [garzon, setGarzon] = useGarzon();
   return (
     <>
       <div className="titulo">
-        <h1>{t("Mesas", "桌台")}</h1>
+        <h1>Mesas</h1>
         <label>
-          {t("Atiende", "服务员")}
+          Atiende
           <select value={garzon} onChange={(e) => setGarzon(Number(e.target.value))}>
             {catalogo?.staff.filter((s) => s.role === "garzon").map((s) => (
               <option key={s.id} value={s.id}>
@@ -44,12 +43,12 @@ export function Mesas() {
                   <span>
                     {m.waiter}, {minutos(m.opened_at!)} min
                   </span>
-                  <span>{m.pending ? t("En cocina", "制作中") : t("Todo listo", "已上齐")}</span>
+                  <span>{m.pending ? "En cocina" : "Todo listo"}</span>
                 </span>
               ) : (
                 <span className="detalle">
-                  <span>{t("Libre", "空桌")}</span>
-                  <span>{t(`${m.seats} personas`, `${m.seats} 人桌`)}</span>
+                  <span>Libre</span>
+                  <span>{`${m.seats} personas`}</span>
                 </span>
               )}
             </Link>
@@ -62,7 +61,6 @@ export function Mesas() {
 
 export function Comanda() {
   const { id } = useParams();
-  const { t, idioma, plato } = useIdioma();
   const navegar = useNavigate();
   const { data: catalogo, error } = useDatos<Catalogo>("/catalogo");
   const { data: enviados } = useDatos<Item[]>(`/mesas/${id}/items`);
@@ -77,7 +75,7 @@ export function Comanda() {
 
   const elegidos = catalogo?.dishes.filter((d) => cantidades[d.id]) ?? [];
   const total = elegidos.reduce((s, d) => s + d.price * cantidades[d.id]!, 0);
-  const categorias = [...new Set(catalogo?.dishes.map((d) => d.category_es))];
+  const categorias = [...new Set(catalogo?.dishes.map((d) => d.category))];
 
   const mandar = async () => {
     setEnviando(true);
@@ -95,34 +93,30 @@ export function Comanda() {
   return (
     <>
       <div className="titulo">
-        <h1>{t(`Mesa ${id}`, `${id} 号桌`)}</h1>
-        <Link to="/garzon">{t("Volver a mesas", "返回桌台")}</Link>
+        <h1>{`Mesa ${id}`}</h1>
+        <Link to="/garzon">Volver a mesas</Link>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="dos-columnas">
         <div>
           {categorias.map((cat) => {
-            const platos = catalogo!.dishes.filter((d) => d.category_es === cat);
+            const platos = catalogo!.dishes.filter((d) => d.category === cat);
             return (
               <section key={cat} className="categoria">
-                <h2>{idioma === "zh" ? platos[0]!.category_zh : cat}</h2>
+                <h2>{cat}</h2>
                 <ul>
                   {platos.map((d) => {
-                    const [nombre, apoyo] = plato(d);
                     const n = cantidades[d.id] ?? 0;
                     return (
                       <li key={d.id} className="plato">
-                        <span>
-                          {nombre}
-                          <small>{apoyo}</small>
-                        </span>
+                        <span>{d.name}</span>
                         <span className="monto">{pesos(d.price)}</span>
                         <span className="contador">
-                          <button type="button" disabled={!n} onClick={() => cambiar(d.id, -1)} aria-label={t(`Quitar ${nombre}`, `减少${nombre}`)}>
+                          <button type="button" disabled={!n} onClick={() => cambiar(d.id, -1)} aria-label={`Quitar ${d.name}`}>
                             −
                           </button>
                           <output>{n}</output>
-                          <button type="button" onClick={() => cambiar(d.id, 1)} aria-label={t(`Agregar ${nombre}`, `添加${nombre}`)}>
+                          <button type="button" onClick={() => cambiar(d.id, 1)} aria-label={`Agregar ${d.name}`}>
                             +
                           </button>
                         </span>
@@ -135,7 +129,7 @@ export function Comanda() {
           })}
         </div>
         <aside className="papel">
-          <h2>{t("Nueva comanda", "新点单")}</h2>
+          <h2>Nueva comanda</h2>
           {elegidos.length ? (
             <>
               <ul className="lineas">
@@ -143,13 +137,13 @@ export function Comanda() {
                   <li key={d.id}>
                     <span className="cantidad">{cantidades[d.id]}</span>
                     <span>
-                      {plato(d)[0]}
+                      {d.name}
                       <input
                         value={notas[d.id] ?? ""}
                         maxLength={120}
                         onChange={(e) => setNotas((n) => ({ ...n, [d.id]: e.target.value }))}
-                        placeholder={t("Nota para cocina", "厨房备注")}
-                        aria-label={t(`Nota para ${d.name_es}`, `${d.name_zh}备注`)}
+                        placeholder="Nota para cocina"
+                        aria-label={`Nota para ${d.name}`}
                       />
                     </span>
                     <span className="monto">{pesos(d.price * cantidades[d.id]!)}</span>
@@ -157,16 +151,16 @@ export function Comanda() {
                 ))}
               </ul>
               <button type="button" className="principal" disabled={enviando} onClick={mandar}>
-                {t("Enviar a cocina", "送厨房")} {pesos(total)}
+                Enviar a cocina {pesos(total)}
               </button>
             </>
           ) : (
-            <p className="vacio">{t("Agrega platos de la carta.", "请从菜单中选择菜品。")}</p>
+            <p className="vacio">Agrega platos de la carta.</p>
           )}
           {fallo && <p role="alert">{fallo}</p>}
           {!!enviados?.length && (
             <>
-              <h2>{t("Ya enviado", "已下单")}</h2>
+              <h2>Ya enviado</h2>
               <Cuenta items={enviados} />
             </>
           )}

@@ -30,7 +30,7 @@ Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, al
 | Actor | Qué hace |
 | --- | --- |
 | Garzón | Toma el pedido de una mesa y lo envía a cocina |
-| Cocina | Ve las comandas, con el plato en chino y español, y marca lo que está listo |
+| Cocina | Ve las comandas y marca lo que está listo |
 | Caja | Cobra la mesa con tarjeta o efectivo (simulado) |
 | Dueño | Ve las ventas del día por plato y por garzón |
 

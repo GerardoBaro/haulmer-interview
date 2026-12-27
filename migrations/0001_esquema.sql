@@ -13,10 +13,8 @@ CREATE TABLE tables (
 
 CREATE TABLE dishes (
   id INTEGER PRIMARY KEY,
-  category_es TEXT NOT NULL,
-  category_zh TEXT NOT NULL,
-  name_es TEXT NOT NULL,
-  name_zh TEXT NOT NULL,
+  category TEXT NOT NULL,
+  name TEXT NOT NULL,
   price INTEGER NOT NULL CHECK (price > 0)
 );
 

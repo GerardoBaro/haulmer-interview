@@ -18,7 +18,7 @@ test("un pedido va de la mesa a la cocina, al cobro y al resumen del dueño", as
 
   const cocina = await get("/api/cocina");
   expect(cocina).toHaveLength(2);
-  expect(cocina[0]).toMatchObject({ name_zh: "蒙古牛肉", qty: 2, note: "sin cebolla", table_name: "1" });
+  expect(cocina[0]).toMatchObject({ name: "Carne mongoliana", qty: 2, note: "sin cebolla", table_name: "1" });
 
   const mesa = (await get("/api/mesas"))[0];
   expect(mesa).toMatchObject({ total: 21600, pending: 2, waiter: "Camila" });

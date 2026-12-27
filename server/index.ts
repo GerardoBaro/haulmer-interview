@@ -34,7 +34,7 @@ app.get("/api/mesas", async (c) => {
 
 app.get("/api/mesas/:id/items", async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT i.id, i.qty, i.unit_price, i.note, i.status, d.name_es, d.name_zh
+    `SELECT i.id, i.qty, i.unit_price, i.note, i.status, d.name
      FROM order_items i
      JOIN orders o ON o.id = i.order_id AND o.status = 'open'
      JOIN dishes d ON d.id = i.dish_id
@@ -91,7 +91,7 @@ app.post("/api/mesas/:id/items", async (c) => {
 
 app.get("/api/cocina", async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT i.id, i.qty, i.note, i.sent_at, i.order_id, d.name_es, d.name_zh, t.name AS table_name, s.name AS waiter
+    `SELECT i.id, i.qty, i.note, i.sent_at, i.order_id, d.name, t.name AS table_name, s.name AS waiter
      FROM order_items i
      JOIN orders o ON o.id = i.order_id
      JOIN dishes d ON d.id = i.dish_id
@@ -150,7 +150,7 @@ app.get("/api/resumen", async (c) => {
       .bind(desde),
     db
       .prepare(
-        `SELECT d.name_es, d.name_zh, SUM(i.qty) AS qty, SUM(i.qty * i.unit_price) AS sales
+        `SELECT d.name, SUM(i.qty) AS qty, SUM(i.qty * i.unit_price) AS sales
          FROM payments p JOIN order_items i ON i.order_id = p.order_id JOIN dishes d ON d.id = i.dish_id
          WHERE p.paid_at >= ? GROUP BY d.id ORDER BY qty DESC, d.id`,
       )
