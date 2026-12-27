@@ -1,6 +1,6 @@
 # Arquitectura
 
-El stack está decidido. El código se crea cuando elijamos la opción.
+El stack está decidido y la plataforma base está construida: mesas, comandas, cocina, caja y ventas del día. La función de la opción elegida se agrega encima.
 
 ## Stack
 
@@ -26,6 +26,7 @@ El prototipo corre en local con `cf dev`. No requiere deploy.
 ├── app/                   # Interfaz en React
 ├── server/                # API y reglas de negocio
 ├── migrations/            # Esquema y datos de prueba de D1
+├── tests/                 # Pruebas de la API
 ├── cloudflare.config.ts
 └── package.json
 ```

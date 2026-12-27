@@ -2,7 +2,7 @@
 
 Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 
-**Estado:** investigación lista. Faltan la elección, el análisis y el prototipo.
+**Estado:** investigación y plataforma base listas. Faltan la elección, el análisis y la función elegida.
 
 ## Documentos
 
@@ -14,11 +14,27 @@ Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 
 ## Cómo correr el proyecto
 
-Pendiente.
+Requiere Node 26 y Bun.
+
+```sh
+bun install
+bun run dev
+```
+
+Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, al pie de la página. Todo corre en local, sin cuentas ni claves.
+
+`bun test` prueba la API y `bun run typecheck` revisa los tipos.
 
 ## Actores incluidos
 
-Pendiente.
+| Actor | Qué hace |
+| --- | --- |
+| Garzón | Toma el pedido de una mesa y lo envía a cocina |
+| Cocina | Ve las comandas, con el plato en chino y español, y marca lo que está listo |
+| Caja | Cobra la mesa con tarjeta o efectivo (simulado) |
+| Dueño | Ve las ventas del día por plato y por garzón |
+
+Son los actores de la plataforma base. La opción elegida puede sumar otros.
 
 ## Decisiones principales
 
