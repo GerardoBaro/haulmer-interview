@@ -16,7 +16,7 @@ Puntajes de 1 a 5. Miden lo que cada opción **agrega a lo que CoWorker ya hace*
 | # | Opción | Facilita el trabajo | Vende más | Ahorra tiempo | Ecosistema | Total |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Carta impresa automática | **3**: evita rediseñar la carta cuando cambia un precio | **1**: no ayuda a vender más | **3**: ahorra diseño y traducción, pero solo de vez en cuando | **1**: no suma pagos ni otros actores | **8** |
-| 2 | Garzón con máquina propia | **5**: toma el pedido y cobra sin ir a la caja; pesa más con equipos chicos | **3**: libera mesas antes en horas punta | **4**: evita viajes en cada mesa | **5**: cada cobro pasa por TUU | **17** |
+| 2 | Garzón con máquina propia | **4**: toma el pedido y cobra sin ir a la caja | **3**: libera mesas antes en horas punta | **4**: evita viajes en cada mesa | **5**: cada cobro pasa por TUU | **16** |
 | 3 | Turnos del personal | **3**: evita llevar las horas a mano | **1**: no influye en las ventas | **3**: agiliza el cálculo de sueldos, pero solo al pagar | **1**: se queda dentro del restaurante | **8** |
 | 4 | Delivery propio | **3**: los pedidos llegan solos, pero es otro canal que atender | **3**: abre un canal directo, pero hay que atraer los pedidos | **3**: evita reescribir pedidos de teléfono o apps | **5**: suma comensales, repartidores y pagos con TUU | **14** |
 | 5 | Pedidos a proveedores | **5**: reduce la complejidad operativa: todos los proveedores en un lugar | **1**: mejora la compra, no la venta | **4**: repite rápido los pedidos frecuentes | **4**: aprovecha Openfactura, pero no suma proveedores ni pagos con TUU | **14** |
@@ -26,9 +26,11 @@ Puntajes de 1 a 5. Miden lo que cada opción **agrega a lo que CoWorker ya hace*
 
 Cambios tras investigar el mercado ([detalle](04-mercado-restaurantes.md#6-efecto-en-la-matriz)):
 
-- **Opción 2, facilita el trabajo: de 4 a 5.** Hay menos trabajadores por local y la jornada bajó a 42 horas.
+- **Opción 2: sin cambios (16).** Los equipos más chicos la favorecen, pero comprar una máquina por garzón puede frenar la adopción.
 - **Opción 4, vende más: de 4 a 3.** En comida rápida, los canales digitales propios son 8,5% de la venta; las plataformas, 20,6%.
 - **Opción 5, ecosistema: de 5 a 4.** Los proveedores no necesitan unirse. Openfactura facilita construirla, pero la matriz no mide factibilidad.
+
+**La tensión de la opción 2.** Haulmer tiene un incentivo fuerte: más máquinas y más cobros por TUU. Pero la inversión inicial la hace el restaurante, que suele ser un negocio chico. La matriz mide el valor de la función, no esa barrera de entrada, así que hay que considerarla aparte al elegir.
 
 A tener en cuenta en la opción 2: el empleador no puede distribuir las propinas ([detalle](01-ecosistema-haulmer.md#propinas)).
 

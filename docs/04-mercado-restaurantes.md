@@ -70,7 +70,7 @@ Modelo general, armado con las fuentes de esta página y conocimiento común del
 
 ## 6. Efecto en la matriz
 
-- **Opción 2 (garzón): sube de 16 a 17.** Con equipos más chicos y menos horas, ahorrar viajes facilita más el trabajo.
+- **Opción 2 (garzón): se mantiene en 16.** Con equipos más chicos, ahorrar viajes vale más, pero comprar una máquina por garzón puede frenar la adopción.
 - **Opción 4 (delivery): baja de 15 a 14.** En comida rápida, la venta digital propia es menos de la mitad que la de plataformas. El desafío es atraer pedidos, no solo recibirlos.
 - **Opción 5 (proveedores): baja de 15 a 14.** Ya no suma proveedores ni pagos a TUU. A cambio, Openfactura la hace más fácil de construir y elimina su mayor riesgo, convencer proveedores.
 - **Opción 3 (turnos): sin cambios.** La ley de 40 horas la hace más urgente, pero sigue sin sumar ventas ni actores.
