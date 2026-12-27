@@ -1,0 +1,84 @@
+# Mercado y operación de restaurantes
+
+Base para justificar las decisiones de la Parte A. Investigado en diciembre de 2026 solo con fuentes públicas: no hablamos con ningún restaurante.
+
+**Confianza:** 🟢 dato oficial o documento primario · 🟡 una sola fuente, muestra acotada o evidencia indirecta · 🔴 supuesto nuestro, sin fuente
+
+## 1. El mercado en Chile
+
+| Dato | Confianza |
+| --- | --- |
+| 62.429 empresas de restaurantes y comida móvil en 2025, con 294.857 trabajadores contratados: unos 4,7 por empresa ([SII, vía Esbuenísimo](https://esbuenisimonews.com/estadisticas-de-restaurantes-y-servicios-de-comidas-en-chile/)) | 🟢 |
+| 39.763 son microempresas, cerca del 64% ([Propilot, con datos del SII](https://propilot.ai/cl/negocios)) | 🟡 |
+| Entre 2015 y 2024 las empresas crecieron 86,8% y los ocupados 36,2%: hay más locales, con equipos más chicos ([CNC](https://cnc.cl/wp-content/uploads/2026/03/Evolucion-del-sector-Restaurantes-y-Alojamiento-en-Chile.pdf), [DF](https://www.df.cl/economia-y-politica/laboral-personas/comercio-bajo-presion-mas-restaurantes-y-alojamientos-pero-con-menos)) | 🟢 |
+| La jornada máxima bajó a 42 horas en abril de 2026 y baja a 40 en abril de 2028 ([Emol](https://www.emol.com/noticias/Economia/2026/04/27/1198397/efectos-aplicacion-42-horas.html)) | 🟢 |
+| En hoteles y restaurantes, 71,8% usa software de gestión y 71,3% pagos digitales integrados. Encuesta en el Gran Santiago ([CNC, julio 2026](https://cnc.cl/wp-content/uploads/2026/09/Barometro-CNC-de-Adaptacion-Tecnologica-Julio-2026.pdf)) | 🟡 |
+| En comida rápida, 71% de la venta es presencial, 20,6% por plataformas externas y 8,5% por canales digitales propios ([Achiga/CNC, 2T 2026](https://www.achiga.cl/wp-content/uploads/2026/08/Informe-Comida-S-Rapido-2-Trimestre-2026.pdf)). No mide restaurantes chinos | 🟡 |
+
+**Lectura:** el cliente típico es un negocio chico, con poca gente y menos horas disponibles. Ahorrar trabajo pesa tanto como vender más.
+
+## 2. Restaurantes chinos en Chile
+
+| Dato | Confianza |
+| --- | --- |
+| Los migrantes de Guangdong (Cantón) llegaron primero y la mayoría trabaja en gastronomía. Cocinan comida china **adaptada al cliente chileno**, en locales repartidos por los barrios y no concentrados en el Barrio Chino ([Wu, 2025: 355 encuestas y 39 entrevistas a inmigrantes chinos](http://ims.sdu.edu.cn/__local/A/D3/48/37F034F223F9093DA85E5624214_129A215A_12846D.pdf)) | 🟢 |
+| Trayectoria común: trabajar en el local de un conocido, ahorrar, abrir el propio y traer a la familia (mismo estudio) | 🟢 |
+| Hay unas 30.000 personas de origen chino en Chile; más del 60% de los inmigrantes chinos vive en Santiago (mismo estudio) | 🟢 |
+| En algunos locales nadie habla chino y el dueño ya no es chino ([relato de viaje de un académico, 2026](https://www.bilibili.com/opus/1242565606790660115)) | 🟡 |
+| No hay un conteo actual. Las cifras encontradas se contradicen: unos 500 en la Región Metropolitana ([2003](https://periodismo.uchile.cl/themoroso/2003/3/consumidores/chinafood.html)) y casi 200 abiertos en Santiago en 30 años ([The World](https://theworld.org/stories/2016/08/02/chopstick-diplomacy-chile)) | 🟡 |
+
+**Lectura:** son negocios familiares con comensales chilenos. El producto tiene que cruzar idiomas: dueño o cocina en chino, y garzones, clientes y muchos proveedores en español.
+
+## 3. Cómo opera un restaurante
+
+Modelo general, armado con las fuentes de esta página y conocimiento común del rubro. 🟡
+
+| Momento | Qué pasa | Quién | Dónde se complica |
+| --- | --- | --- | --- |
+| Antes de abrir | Revisar stock, comprar, recibir, preparar | Dueño, cocina | Stock a ojo; se compra de más o falta algo |
+| Servicio | Tomar pedido, cocinar, entregar, cobrar | Garzón, cocina, caja | Horas punta, viajes a la caja, varios canales a la vez |
+| Cierre | Cuadrar caja, propinas, ver qué falta | Caja, dueño | Trabajo manual al final del día |
+| Semana o mes | Pagar proveedores y sueldos, facturas, turnos, ajustar precios | Dueño, contador | Datos repartidos entre papeles, chats y sistemas |
+
+- En un restaurante de Concepción, el gerente decide las compras. Tenía sobrestock de unos insumos y quiebres de otros por no llevar inventario ([tesis UdeC](https://repositorio.udec.cl/server/api/core/bitstreams/e45e6e7b-6417-4af8-951a-7e81661e0890/content)). 🟡 Un solo caso.
+- Un estudio de la UDLA en 146 restaurantes pequeños y medianos de la RM encontró deterioro de alimentos por compras excesivas y mala refrigeración ([Portal Innova](https://portalinnova.cl/reportaje-investigacion-udla-propone-una-politica-integral-para-reducir-el-desperdicio-de-alimentos-en-restaurantes-chilenos/)). 🟢
+
+## 4. Cómo compran
+
+- Usan distribuidores e importadores, y complementan con supermercados, mayoristas y mercados de abasto. Compran poco volumen por falta de bodega ([Prodeca, 2025](https://www.prodeca.cat/sites/default/files/files/Informe-Sector-HORECA_CHILE.pdf)). 🟢
+- Hay proveedores de productos asiáticos en Santiago, y al menos uno, Chinese Mark, cotiza al por mayor por WhatsApp. 🟡
+- No encontramos ningún estudio sobre cómo compran los restaurantes chinos en Chile. Que usen WeChat o compartan proveedores es 🔴.
+
+## 5. Hipótesis: ¿los proveedores tienen que unirse a CoWorker?
+
+**Respuesta corta: no para empezar.** La evidencia apoya integrarse con lo que ya usan, pero solo en dos puntos: el mensaje con que se pide y la factura que llega.
+
+| Supuesto | Qué encontramos | Veredicto |
+| --- | --- | --- |
+| El proveedor debe registrarse para recibir pedidos | Choco permite pedir a cualquier proveedor, registrado o no, por correo, mensaje o integración ([Choco](https://choco.com)) | **Falso** 🟢 |
+| Los proveedores ya reciben pedidos por mensaje | Hay casos de WhatsApp, sin cifras del rubro | **Probable** 🟡 |
+| La compra ya queda en digital | La factura electrónica es obligatoria ([Ley 20.727](https://www.bcn.cl/leychile/navegar?idNorma=1058909)) y su XML trae producto, cantidad y precio | **Cierto si hay factura** 🟢 |
+| Haulmer ya puede leer esas facturas | La API de Openfactura [lista documentos recibidos](https://docsapi-openfactura.haulmer.com/), permite reclamar mercadería faltante y ofrece el XML | **Cierto según la documentación, sin probar** 🟡 |
+| Sirve para todas las compras | Una compra en feria o con boleta no llega como factura al restaurante | **Falso** 🟡 |
+
+**Cómo funcionaría:** el dueño arma el pedido en chino → CoWorker genera el mensaje en español para el WhatsApp del proveedor → llega la factura por Openfactura → CoWorker compara lo pedido con lo facturado → el dueño confirma lo recibido o reclama. El SII da [8 días corridos](https://www.sii.cl/preguntas_frecuentes/factura_electronica/001_003_6914.htm) para reclamar.
+
+**Límites:**
+- El Registro de Compras del SII entrega solo el resumen. El detalle exige que el XML llegue al correo de intercambio del restaurante ([Notta](https://notta.cl/docs/api/recepcion)).
+- El restaurante tendría que usar Openfactura para recibir documentos. No sabemos cuántos clientes de CoWorker lo hacen. 🔴
+- Cada proveedor nombra distinto sus productos: la primera vez hay que asociarlos a mano.
+
+## 6. Efecto en la matriz
+
+- **Opción 5 (proveedores):** baja su mayor riesgo, convencer proveedores. También baja su aporte al ecosistema, porque ya no suma actores ni pagos a TUU: sugerimos **4 en vez de 5** (total 14). La matriz no se ha cambiado.
+- **Opción 4 (delivery):** existe venta digital propia, pero en comida rápida es menos de la mitad que la de plataformas. El desafío es atraer pedidos, no solo recibirlos.
+- **Opción 3 (turnos):** la ley de 40 horas la hace más urgente que lo que refleja su puntaje, pero sigue sin sumar ventas ni actores.
+- **Opción 2 (garzón):** los equipos más chicos refuerzan su valor.
+
+## 7. Qué preguntar a un restaurante
+
+1. ¿A cuántos proveedores compras por semana y cómo les pides?
+2. ¿Qué parte de tus compras llega con factura?
+3. ¿Cuándo fue la última vez que faltó algo o te cobraron de más?
+4. ¿Qué parte de tus pedidos viene por apps, teléfono y WhatsApp?
+5. ¿En qué idioma trabajan el dueño, la cocina y los garzones?

@@ -1,6 +1,6 @@
 # Decisiones de la Parte A
 
-Registro de lo que decidimos y por qué. De aquí salen el análisis final (máximo 2 páginas) y la presentación.
+Registro de lo que decidimos y por qué. De aquí salen el análisis final (máximo 2 páginas) y la presentación. La evidencia de mercado está en [04-mercado-restaurantes.md](04-mercado-restaurantes.md).
 
 ## Decidido
 
