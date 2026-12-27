@@ -7,10 +7,9 @@ Investigación hecha el 27 de diciembre de 2026 con fuentes públicas. Sirve de 
 ## 1. Conclusiones principales
 
 1. **Haulmer quiere ser el banco de los negocios.** Pagos, boleta y software son la entrada; la cuenta digital AndCo. busca que el dinero se quede dentro.
-2. **TUU ya regala un sistema para restaurantes.** TUU Gastronomía (septiembre de 2026) cubre mesas, comandas, pantalla de cocina y cobro sin costo adicional. CoWorker necesita razones propias para existir a su lado.
-3. **El delivery propio no es novedad.** Fudo, Toteat y Justo ya lo ofrecen. Puede ser una gran opción, pero hay que diferenciarla por segmento, costo o integración.
-4. **La opción 2 tiene un problema legal tal como está escrita.** En Chile el empleador no puede distribuir las propinas; solo pueden hacerlo los trabajadores.
-5. **CoWorker trabaja con JavaScript, Express, React y PostgreSQL**, según su aviso de empleo.
+2. **CoWorker y TUU Gastronomía tienen focos distintos.** TUU Gastronomía (lanzada el 1 de septiembre de 2026, [nota de prensa][gastrolanz]) está pensada para usarse con las máquinas TUU. CoWorker se enfoca en restaurantes chinos.
+3. **La opción 2 tiene un problema legal tal como está escrita.** En Chile el empleador no puede distribuir las propinas; solo pueden hacerlo los trabajadores.
+4. **CoWorker trabaja con JavaScript, Express, React y PostgreSQL**, según su aviso de empleo.
 
 ## 2. La empresa
 
@@ -18,19 +17,15 @@ Investigación hecha el 27 de diciembre de 2026 con fuentes públicas. Sirve de 
 | --- | --- | --- |
 | Origen | Curicó, enero de 2017 | [Startup Journal][tsj] |
 | Fundadores | San Feng (CEO), Miguel González (CPO), Juan Manuel Parraguez (CTO), Enrique Álvarez (CRO) | [Haulmer][quienes] |
-| Equipo | Cerca de 300 personas, en remoto | [FinteChile/DF][perfil] |
+| Equipo | ~300 en remoto (el sitio oficial dice «250+ colaboradores») | [Fintechile/DF][perfil], [Haulmer][quienes] |
 | Capital externo | Ninguno | [Startup Journal][tsj] |
-| Facturación | Cerca de US$34 millones en 2025; proyecta US$70 millones en 2026 | [Startup Journal][tsj] |
-| Comercios TUU | De 22.644 a más de 54.000 durante 2025; más de 60.000 en septiembre de 2026 | [Zoom Tecnológico][zoom], [Startup Journal][tsj] |
-| Monto procesado | Máximo mensual de US$190 millones, en diciembre de 2025 | [Zoom Tecnológico][zoom] |
-| Canal de partners | Pasó de 9% a 45% de las ventas durante 2025 | [Zoom Tecnológico][zoom] |
+| Facturación | ~US$34 M en 2025; proyecta ~US$70 M en 2026 | [Startup Journal][tsj] |
+| Comercios TUU | De 22.644 a más de 54.000 en 2025; más de 60.000 en septiembre de 2026 | [Zoom Tecnológico][zoom], [Startup Journal][tsj] |
+| Monto procesado | Peak de US$190 M en un mes (diciembre, en el contexto del cierre de 2025) | [Zoom Tecnológico][zoom] |
+| Canal de partners | De 9% a 45% de las ventas durante 2025 | [Zoom Tecnológico][zoom] |
 | Expansión | Perú hacia fines de 2026 y México en el primer semestre de 2027 (planes) | [Startup Journal][tsj] |
 
-### La historia explica la estrategia
-
-- San Feng creció sobre el local comercial de sus padres en Curicó. Su padre es taiwanés, y su primera empresa fue Bluehosting ([FinteChile/DF][perfil]).
-- Haulmer no entró al mercado compitiendo de frente con Transbank. Entró con la **boleta electrónica**, se ganó la confianza del comercio y después sumó los pagos ([FinteChile/DF][perfil]).
-- En diciembre de 2020, con la obligatoriedad de la boleta encima, vendió US$1 millón en un mes. Procesó su primer pago en septiembre de 2021 ([FinteChile/DF][perfil]).
+San Feng creció sobre el local comercial de sus padres en Curicó. Haulmer no entró compitiendo de frente con Transbank: entró con la **boleta electrónica** cuando el SII la hizo obligatoria, se ganó la confianza del comercio y después sumó los pagos. En diciembre de 2020 vendió US$1 millón en un mes; en septiembre de 2021 procesó su primer pago ([Fintechile/DF][perfil]).
 
 **Inferencia:** el patrón es *entrar por un dolor concreto, ganar confianza y ampliar*. Una buena propuesta para CoWorker debería seguirlo.
 
@@ -66,20 +61,20 @@ El diagrama es una síntesis propia. No representa integraciones técnicas confi
 | Pieza | Qué hace | Relevancia para un restaurante |
 | --- | --- | --- |
 | [TUU][tuu] | Máquinas de pago sin mensualidad, con boleta e inventario | Cobro presencial. No hay mensualidad si al menos 15% de las ventas en TUU son con tarjeta |
-| [TUU Gastronomía][gastro] | Mesas, mostrador, comandas, pantalla de cocina y cobro | **Se superpone con CoWorker** |
+| [TUU Gastronomía][gastro] | Mesas, mostrador, comandas, pantalla de cocina y cobro | Comparte funciones con CoWorker, pero se centra en las máquinas TUU |
 | [TUU Reserva][reserva] | Agenda web, recordatorios y cobro; menciona restaurantes | Se superpone con la opción 8 |
 | [Kiosco][kiosco] | Autoatención con pago integrado | Más útil en comida rápida que en servicio a la mesa |
 | [Link de pago][link] y [checkout][checkout] | Cobro online. El checkout publicado funciona con Jumpseller y WooCommerce | Base para cobrar pedidos a distancia |
 | [Adelanto][adelanto] | Hasta $15 millones, que se devuelven con un porcentaje de las ventas | Exige 3 meses cobrando con TUU |
 | [AndCo.][andco] | Abono al instante, transferencias y bonificación de hasta 4,5% anual | Permite recibir ventas y pagar a proveedores |
 | [Openfactura][of] | Emisión ilimitada de documentos, con API | Boletas a comensales y facturas entre empresas |
-| [TUU Conecta][conecta] | Apanio (tienda online) y Plataforma Contable, gratis para clientes TUU | Apanio despacha con Chilexpress y Blue Express, no comida caliente ([Apanio][apanio]) |
+| [TUU Conecta][conecta] | Apanio (tienda online) y Plataforma Contable, gratis para clientes TUU | Apanio despacha con Chilexpress y Blue Express ([Apanio][apanio]); que no despacha comida caliente es una inferencia, no un dato publicado |
 
 ### AndCo. es la pieza estratégica
 
 - Se lanzó el 1 de octubre de 2026 con una meta de 30.000 cuentas activas a fin de año ([Startup Journal][tsj]).
 - Opera con la licencia obtenida al comprar a Falabella la sociedad detrás de Fpay, con Banco BICE como patrocinador y supervisión de la CMF ([Startup Journal][tsj]).
-- San Feng menciona como siguiente paso un **"CFO digital"** para el pequeño negocio ([FinteChile/DF][perfil]).
+- San Feng menciona como siguiente paso un **"CFO digital"** para el pequeño negocio ([Fintechile/DF][perfil]).
 
 **Inferencia:** todo lo que haga pasar más ventas por TUU y más pagos por AndCo. vale doble para Haulmer.
 
@@ -90,9 +85,9 @@ El diagrama es una síntesis propia. No representa integraciones técnicas confi
 | Comisión porcentual TUU | 1,49% + IVA con abono a 1 día; 1,29% a 10 días ([tabla][comisiones]) |
 | Comisión mixta TUU | 0,79% + $65 + IVA a 1 día; 0,59% + $65 a 10 días ([tabla][comisiones]) |
 | Openfactura | Desde $360.000 + IVA al año ([Openfactura][of]) |
-| Partners | El partner recibe una tarifa preferencial, define el precio final y se queda con la diferencia ([Alianzas][alianzas]) |
+| Partners | El partner integra su software con TUU, recibe una tarifa preferencial, define el precio final y se queda con la diferencia ([Alianzas][alianzas]). La página no publica los valores |
 
-La tabla de comisiones viene de un sitio con enlaces de referido que cita a TUU. La [página oficial][precios] confirma los modelos y plazos, pero sus porcentajes se cargan de forma dinámica y no pude leerlos. La mixta conviene desde un ticket de unos $9.300.
+La tabla de comisiones viene de un sitio con enlaces de referido que cita a TUU. La [página oficial][precios] confirma los modelos y plazos; sus porcentajes se cargan de forma dinámica y no pude leerlos, aunque el umbral de $9.300 sí aparece textual en su sitio («Ideal si el monto promedio de tus ventas es mayor a $9.300»). La mixta conviene desde un ticket de unos $9.300.
 
 **Inferencia:** el ingreso crece con el volumen que procesa cada comercio. Una función que aumenta las ventas del restaurante también aumenta las de Haulmer. Una que solo ordena la operación aporta por retención.
 
@@ -109,7 +104,7 @@ No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe prov
 - Valora pruebas automáticas, uso de Claude Code o Codex y aviso temprano de dudas y riesgos.
 - Considera deseable hablar español y chino.
 
-### La tensión con TUU Gastronomía
+### Diferencias con TUU Gastronomía
 
 | | CoWorker | TUU Gastronomía |
 | --- | --- | --- |
@@ -118,7 +113,7 @@ No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe prov
 | Delivery | Sí, según el caso | Su [ayuda][ayuda] menciona pedidos de delivery y retiro en cocina |
 | Precio | No publicado | Incluido con la máquina |
 
-**Inferencia:** CoWorker no gana por tener más funciones genéricas. Puede ganar por **especialización**: idioma, cartas extensas, forma de operar y red de proveedores de la comunidad. Conviene preguntar en la entrevista cómo se reparten ambos productos.
+**Inferencia:** la ventaja de CoWorker es la **especialización**: idioma, cartas extensas, forma de operar y red de proveedores de la comunidad.
 
 ## 6. Competencia
 
@@ -126,7 +121,7 @@ No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe prov
 | --- | --- | --- | --- |
 | [Fudo][fudo] | $25.500 + IVA | Sí, con pedidos por WhatsApp con IA y repartidores de Uber | 1,9% + IVA por venta online después de las primeras 25 |
 | [Toteat][toteat] | $39.900 + 0,7% de la venta neta + IVA | Desde el plan Avanzado | Tiene [integración con Uber Direct][toteat-uber] |
-| [Justo][justo] | UF 0,5 + IVA | Desde el plan Ecom, UF 2 + IVA | Suma 7% por JustoDelivery y 1,8% + $500 por pago online |
+| [Justo][justo] | UF 0,5 + IVA | Desde el plan Ecom, UF 2 + IVA | 7% por JustoDelivery y 1,8% + $500 por pago online (solo planes Ecom y 360; Inicia, Apps y PDV figuran con 0%) |
 | TUU Gastronomía | Sin costo adicional | No encontré tienda propia para comensales | Mismo grupo |
 
 Dos matices:
@@ -136,7 +131,7 @@ Dos matices:
 
 ## 7. Economía del delivery
 
-Uber Eats publica para Chile comisiones de 25%, 27% y 29% con envío, y 20% para retiro ([Uber Eats][uber]). Rappi publica una tasa de lista de 30%, sujeta a confirmación ([índice][indice]). PedidosYa no publica una tasa estándar ([Buenú][buenu]).
+Uber Eats publica para Chile comisiones de 25%, 27% y 29% con envío, y 20% para retiro ([Uber Eats][uber]; la página oficial no muestra los porcentajes sin elegir plan, pero coinciden con el [índice de comisiones][indice], que cita esa misma página). Rappi publica una tasa de lista de 30%, sujeta a confirmación ([índice][indice]). PedidosYa no publica una tasa estándar ([Buenú][buenu]).
 
 Ejemplo propio con un pedido de $20.000, sin IVA sobre las comisiones:
 
@@ -188,22 +183,21 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 | # | Opción | A favor | En contra |
 | --- | --- | --- | --- |
 | 1 | Carta impresa | Muy alineada con el segmento bilingüe; fácil de mostrar al vender | Poco vínculo con pagos; se usa pocas veces |
-| 2 | Garzón con máquina | Más pagos por TUU | Se superpone con TUU Gastronomía; límite legal en propinas |
+| 2 | Garzón con máquina | Más pagos por TUU | Requiere equipos por garzón; límite legal en propinas |
 | 3 | Turnos | Útil para el dueño | Genérica y con poco vínculo con el ecosistema |
-| 4 | Delivery propio | Aumenta ventas, usa la pasarela y suma comensales | Competidores ya lo tienen; hay que generar demanda |
+| 4 | Delivery propio | Aumenta ventas, usa la pasarela y suma comensales | Hay que generar demanda |
 | 5 | Proveedores | Suma empresas que también pueden usar Openfactura y AndCo.; difícil de copiar | Necesita densidad en ambos lados |
 | 6 | Clientes frecuentes | Ayuda a vender más a quienes ya conocen el local | Necesita datos de clientes; el delivery propio los genera |
 | 7 | Restaurante en tu mano | Coincide con la idea del "CFO digital" | CoWorker ya tiene control a distancia |
 | 8 | Reservas | Suma comensales | TUU Reserva ya cubre gran parte |
 
-**Lectura provisional:** la opción 4 sigue siendo la candidata más fuerte porque conecta ventas, pagos y comensales, y alimenta la opción 6. Su punto débil es la diferenciación. La opción 5 queda mejor parada que antes de investigar y es una buena candidata a "pololeo".
+**Lectura provisional:** la opción 4 sigue siendo la candidata más fuerte porque conecta ventas, pagos y comensales, y alimenta la opción 6. Su punto débil es que no trae demanda por sí sola. La opción 5 queda mejor parada que antes de investigar y es una buena candidata a "pololeo".
 
 ### Preguntas para la entrevista
 
-1. ¿Cómo se reparten el mercado CoWorker y TUU Gastronomía?
-2. ¿Qué cubre hoy el delivery de CoWorker?
-3. ¿Qué pesa más hoy: conseguir restaurantes o evitar que se vayan?
-4. ¿CoWorker ya cobra con TUU y emite con Openfactura?
+1. ¿Qué cubre hoy el delivery de CoWorker?
+2. ¿Qué pesa más hoy: conseguir restaurantes o evitar que se vayan?
+3. ¿CoWorker ya cobra con TUU y emite con Openfactura?
 
 ## 10. Lo que no pude confirmar
 
@@ -214,6 +208,7 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 - **Restaurantes chinos en Santiago:** el único conteo que encontré es de 2014, con 647 locales ([El Mostrador][mostrador]). Es demasiado antiguo para dimensionar el mercado.
 - **Tarifas:** la comisión exacta de TUU para pagos online y el precio de Uber Direct en Chile.
 - **Resultados de AndCo.:** no encontré cifras posteriores al lanzamiento.
+- **Partners:** el valor de la tarifa preferencial. La página explica el modelo, pero no publica cifras ([Alianzas][alianzas]).
 
 [tsj]: https://www.startupjournal.io/article/haulmer-lanza-andco-cuenta-digital-pymes-chile-neobanco
 [quienes]: https://www.haulmer.com/quienes-somos/
@@ -224,6 +219,7 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 [startupslatam]: https://startupslatam.com/haulmer-adquiere-apanio-y-construye-un-ecosistema-fintech-para-pymes/
 [tuu]: https://www.tuu.cl/
 [gastro]: https://www.tuu.cl/productos/gastronomia
+[gastrolanz]: https://presslatam.cl/2026/09/nos-estamos-volviendo-impacientes-el-auge-del-autoservicio-cambia-la-experiencia-de-comer-en-chile/
 [reserva]: https://www.tuu.cl/productos/reserva
 [kiosco]: https://www.tuu.cl/dispositivos/kiosco-de-autoatencion
 [link]: https://www.tuu.cl/funcionalidades/link-de-pago
