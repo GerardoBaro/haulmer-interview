@@ -1,0 +1,17 @@
+{
+  "include": ["app", "server", "tests", "*.config.ts", ".cloudflare/types"],
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["DOM", "DOM.Iterable", "es2024"],
+    "types": ["vite/client", "bun"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  }
+}

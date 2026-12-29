@@ -2,7 +2,7 @@
 
 Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 
-**Estado:** investigación y elección listas: nos casamos con la opción 5, pedidos a proveedores. Faltan el análisis final y el prototipo.
+**Estado:** investigación, elección y plataforma base listas. Nos casamos con la opción 5, pedidos a proveedores. Faltan construir esa función y el análisis final.
 
 ## Documentos
 
@@ -15,11 +15,29 @@ Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 
 ## Cómo correr el proyecto
 
-Pendiente.
+Requiere Node 26 y Bun.
+
+```sh
+bun install
+bun run dev
+```
+
+Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, en el menú. Todo corre en local, sin cuentas ni claves.
+
+`bun test` prueba la API y `bun run typecheck` revisa los tipos.
 
 ## Actores incluidos
 
-Pendiente.
+| Actor | Qué hace |
+| --- | --- |
+| Garzón | Ve el salón, abre mesas o pedidos para llevar, envía comandas, anula platos pendientes y cambia de mesa |
+| Cocina | Ve las comandas por orden de llegada, marca lo que está listo y avisa qué platos se agotaron |
+| Caja | Abre y cierra la caja, registra ingresos y retiros, cobra con tarjeta o efectivo (simulado) y revisa ventas |
+| Dueña | Ve los reportes, administra la carta y puede entrar a todas las pantallas |
+
+Se cambia de persona en **Usando como**. Eso ordena las pantallas de cada rol, pero no es un control de acceso: el prototipo no tiene login.
+
+Son los actores de la plataforma base. La opción elegida puede sumar otros.
 
 ## Decisiones principales
 
