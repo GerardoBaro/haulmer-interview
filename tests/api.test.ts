@@ -123,11 +123,11 @@ test("sin caja abierta no se cobra", async () => {
 test("los datos de ejemplo se pueden cargar más de una vez", async () => {
   await post("/api/demo/reiniciar");
   expect((await post("/api/demo/reiniciar")).status).toBe(200);
-  expect((await get("/api/reporte")).orders).toBe(7);
+  expect((await get("/api/reporte")).orders).toBe(8);
   expect((await get("/api/reporte?dias=7")).timeline).toHaveLength(7);
-  expect(await get("/api/pedidos/abiertos")).toHaveLength(5);
+  expect(await get("/api/pedidos/abiertos")).toHaveLength(7);
   const { cierres } = await get("/api/caja");
-  expect(cierres.map((x: any) => x.counted_amount - x.expected)).toEqual([0, 0, -2000, 0, 0, 0]);
+  expect(cierres.map((x: any) => x.counted_amount - x.expected)).toEqual([0, 0, -2000, 0, 0, 0, 0]);
 });
 
 test("el día comienza a medianoche de Chile", () => {

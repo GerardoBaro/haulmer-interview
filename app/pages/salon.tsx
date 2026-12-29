@@ -1,6 +1,8 @@
+import { cn } from "cn";
 import { Link } from "react-router";
+import { ItemGroup } from "@/components/ui/item";
 import { type Pedido, useDatos } from "../api.ts";
-import { Fallo, Titulo } from "../componentes.tsx";
+import { BotonEnlace, Fallo, FilaEnlace, Monto, Seccion, Titulo, Vacio } from "../componentes.tsx";
 import { minutos, pesos, plural } from "../formato.ts";
 import { useSesion } from "../sesion.tsx";
 
@@ -10,43 +12,44 @@ export function Salon() {
   const { catalogo } = useSesion();
   const { data: pedidos, error } = useDatos<Pedido[]>("/pedidos/abiertos");
   const zonas = [...new Set(catalogo.tables.map((t) => t.zone))];
-  const llevar = pedidos?.filter((p) => p.table_id === null) ?? [];
+  const llevar = pedidos?.filter((p) => p.table_id === null && !p.address) ?? [];
   const enMesas = pedidos?.filter((p) => p.table_id !== null) ?? [];
   const personas = enMesas.reduce((s, p) => s + p.guests, 0);
   return (
     <>
       <Titulo
+        bajada={pedidos && `${enMesas.length} de ${catalogo.tables.length} mesas ocupadas, ${plural(personas, "persona")}`}
         extra={
-          <Link className="boton principal" to="/pedido/nuevo">
+          <BotonEnlace variant="default" to="/pedido/nuevo">
             Pedido para llevar
-          </Link>
+          </BotonEnlace>
         }
       >
         Salón
       </Titulo>
       <Fallo>{error}</Fallo>
-      {pedidos && (
-        <p className="bajada">
-          {enMesas.length} de {catalogo.tables.length} mesas ocupadas, {plural(personas, "persona")}
-        </p>
-      )}
       {pedidos &&
         zonas.map((z) => (
-          <section key={z} className="bloque">
-            <h2>{z}</h2>
-            <ul className="mesas">
+          <Seccion key={z} titulo={z}>
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">
               {catalogo.tables
                 .filter((t) => t.zone === z)
                 .map((t) => {
                   const p = pedidos.find((x) => x.table_id === t.id);
                   return (
                     <li key={t.id}>
-                      <Link to={p ? `/pedido/${p.id}` : `/pedido/nuevo?mesa=${t.id}`} className={p ? "mesa ocupada" : "mesa"}>
-                        <span className="numero">{t.name}</span>
-                        <span className="detalle">
+                      <Link
+                        to={p ? `/pedido/${p.id}` : `/pedido/nuevo?mesa=${t.id}`}
+                        className={cn(
+                          "flex h-full min-h-29 justify-between rounded-lg border p-3 hover:border-primary md:p-3.5",
+                          p && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+                        )}
+                      >
+                        <span className="text-3xl leading-none font-bold">{t.name}</span>
+                        <span className="flex flex-col items-end justify-end text-right text-[0.8125rem] md:text-[0.9375rem]">
                           {p ? (
                             <>
-                              <strong>{pesos(p.total)}</strong>
+                              <strong className="text-lg">{pesos(p.total)}</strong>
                               <span>
                                 {p.waiter}, {minutos(p.opened_at)} min
                               </span>
@@ -64,25 +67,22 @@ export function Salon() {
                   );
                 })}
             </ul>
-          </section>
+          </Seccion>
         ))}
-      <section className="bloque">
-        <h2>Para llevar</h2>
-        {pedidos && !llevar.length && <p className="vacio">No hay pedidos para llevar.</p>}
-        <ul className="filas">
+      <Seccion titulo="Para llevar">
+        {pedidos && !llevar.length && <Vacio>No hay pedidos para llevar.</Vacio>}
+        <ItemGroup className="gap-2">
           {llevar.map((p) => (
-            <li key={p.id}>
-              <Link to={`/pedido/${p.id}`}>
-                <strong>{p.customer}</strong>
-                <span>
-                  {estado(p)}, {minutos(p.opened_at)} min
-                </span>
-                <span className="monto">{pesos(p.total)}</span>
-              </Link>
-            </li>
+            <FilaEnlace key={p.id} to={`/pedido/${p.id}`}>
+              <strong>{p.customer}</strong>
+              <span>
+                {estado(p)}, {minutos(p.opened_at)} min
+              </span>
+              <Monto>{pesos(p.total)}</Monto>
+            </FilaEnlace>
           ))}
-        </ul>
-      </section>
+        </ItemGroup>
+      </Seccion>
     </>
   );
 }

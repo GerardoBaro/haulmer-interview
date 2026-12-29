@@ -1,94 +1,72 @@
 import { useState } from "react";
 import { type Reporte, useDatos } from "../api.ts";
-import { Fallo, Titulo } from "../componentes.tsx";
+import { Barras, Detalle, Fallo, Monto, Opciones, Seccion, Titulo, Vacio } from "../componentes.tsx";
 import { pesos, plural } from "../formato.ts";
 
-export function Periodo({ dias, setDias }: { dias: number; setDias: (n: number) => void }) {
-  return (
-    <div className="opciones" role="group" aria-label="Período">
-      {([[1, "Hoy"], [7, "7 días"]] as const).map(([n, nombre]) => (
-        <button key={n} type="button" aria-pressed={dias === n} onClick={() => setDias(n)}>
-          {nombre}
-        </button>
-      ))}
-    </div>
-  );
-}
+export const Periodo = ({ dias, setDias }: { dias: number; setDias: (n: number) => void }) => (
+  <Opciones etiqueta="Período" valor={dias === 1 ? "1" : "7"} opciones={[["1", "Hoy"], ["7", "7 días"]] as const} cambiar={(v) => setDias(Number(v))} />
+);
 
 type Fila = { name: string; sales: number; detalle?: string };
 
 function Ranking({ titulo, filas }: { titulo: string; filas: Fila[] }) {
   const maximo = Math.max(1, ...filas.map((f) => f.sales));
   return (
-    <section className="bloque">
-      <h2>{titulo}</h2>
-      <ul className="ranking">
+    <Seccion titulo={titulo}>
+      <ul>
         {filas.map((f) => (
-          <li key={f.name}>
+          <li key={f.name} className="relative flex justify-between gap-4 border-b py-2.5">
             <span>
-              {f.name} {f.detalle && <small>{f.detalle}</small>}
+              {f.name} {f.detalle && <small className="text-[0.8125rem] text-muted-foreground">{f.detalle}</small>}
             </span>
-            <span className="monto">{pesos(f.sales)}</span>
-            <i style={{ width: `${(f.sales / maximo) * 100}%` }} />
+            <Monto>{pesos(f.sales)}</Monto>
+            <span className="absolute -bottom-px left-0 h-[3px] bg-primary" style={{ width: `${(f.sales / maximo) * 100}%` }} />
           </li>
         ))}
       </ul>
-    </section>
+    </Seccion>
   );
 }
 
 export function Reportes() {
   const [dias, setDias] = useState(1);
   const { data: r, error } = useDatos<Reporte>(`/reporte?dias=${dias}`);
-  const maximo = Math.max(1, ...(r?.timeline.map((t) => t.sales) ?? []));
   const parte = (n: number) => `${Math.round((n / (r?.sales || 1)) * 100)}% de la venta`;
+  const datos = r && [
+    ["Tarjeta", pesos(r.card), parte(r.card)],
+    ["Efectivo", pesos(r.sales - r.card), parte(r.sales - r.card)],
+    ["Para llevar", pesos(r.takeaway), parte(r.takeaway)],
+    ["Delivery", pesos(r.delivery), parte(r.delivery)],
+    ["Anulados", plural(r.cancelled, "plato"), ""],
+  ];
   return (
     <>
       <Titulo extra={<Periodo dias={dias} setDias={setDias} />}>Reportes</Titulo>
       <Fallo>{error}</Fallo>
-      {r && !r.orders && <p className="vacio">Todavía no hay ventas en este período.</p>}
+      {r && !r.orders && <Vacio>Todavía no hay ventas en este período.</Vacio>}
       {r && r.orders > 0 && (
         <>
-          <p className="resumen">
-            <strong>{pesos(r.sales)}</strong>
+          <p className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <strong className="text-5xl font-bold tracking-tight">{pesos(r.sales)}</strong>
             <span>
               en {plural(r.orders, "venta")}, {pesos(Math.round(r.sales / r.orders))} en promedio
             </span>
           </p>
-          <dl className="datos">
-            <div>
-              <dt>Tarjeta</dt>
-              <dd>{pesos(r.card)}</dd>
-              <small>{parte(r.card)}</small>
-            </div>
-            <div>
-              <dt>Efectivo</dt>
-              <dd>{pesos(r.sales - r.card)}</dd>
-              <small>{parte(r.sales - r.card)}</small>
-            </div>
-            <div>
-              <dt>Para llevar</dt>
-              <dd>{pesos(r.takeaway)}</dd>
-              <small>{parte(r.takeaway)}</small>
-            </div>
-            <div>
-              <dt>Anulados</dt>
-              <dd>{plural(r.cancelled, "plato")}</dd>
-            </div>
+          <dl className="flex flex-wrap gap-x-12 gap-y-4">
+            {datos!.map(([nombre, valor, detalle]) => (
+              <div key={nombre}>
+                <dt className="text-sm text-muted-foreground">{nombre}</dt>
+                <dd className="text-xl font-bold">
+                  {valor}
+                  {detalle && <Detalle>{detalle}</Detalle>}
+                </dd>
+              </div>
+            ))}
           </dl>
-          <section className="bloque">
-            <h2>{dias === 1 ? "Ventas por hora" : "Ventas por día"}</h2>
-            <ol className="grafico">
-              {r.timeline.map((t) => (
-                <li key={t.label}>
-                  <span className="valor">{t.sales > 0 && `$${Math.round(t.sales / 1000)} mil`}</span>
-                  <i style={{ height: `${(t.sales / maximo) * 140}px` }} />
-                  <span>{t.label}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <div className="mitades">
+          <Seccion titulo={dias === 1 ? "Ventas por hora" : "Ventas por día"}>
+            <Barras barras={r.timeline.map((t) => ({ etiqueta: t.label, valor: t.sales, texto: t.sales > 0 ? `$${Math.round(t.sales / 1000)} mil` : "" }))} />
+          </Seccion>
+          <div className="grid gap-x-10 lg:grid-cols-2">
             <Ranking titulo="Platos que más venden" filas={r.dishes.map((d) => ({ ...d, detalle: plural(d.qty, "unidad", "unidades") }))} />
             <div>
               <Ranking titulo="Por categoría" filas={r.categories} />

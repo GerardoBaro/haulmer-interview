@@ -157,17 +157,36 @@ Tiene dos niveles. Ambos son parte de la primera versión, pero el restaurante r
 **Nivel 1: comprar con control.** Solo necesita proveedores e insumos habituales.
 
 1. **Sugerencia inicial:** repite el último pedido a cada proveedor y propone cuándo volver a comprar.
-2. **Pedido:** el dueño lo ajusta en su idioma y lo envía en español por WhatsApp. El proveedor no instala nada.
-3. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto.
-4. **Factura:** se compara con el pedido y la recepción. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
+2. **Pedido:** el dueño lo ajusta en su idioma y lo envía en español.
+3. **Confirmación del proveedor:** recibe por WhatsApp un enlace privado, lo abre sin crear una cuenta y acepta o cambia cantidad, precio y fecha.
+4. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto. Lo que llega en mal estado se rechaza y no cuenta como recibido.
+5. **Factura:** se compara con lo pedido, lo confirmado y lo recibido. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
 
 **Nivel 2: operar con datos.** Necesita recetas, ventas en CoWorker y un conteo inicial.
 
-5. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
-6. **Inventario de todos los insumos:** baja con cada venta y sube con cada recepción. Permite registrar mermas y corregir con un conteo. Cada cambio queda en un historial.
-7. **Sugerencia por demanda:** reemplaza a la inicial. Calcula cuánto pedir según las ventas y lo que queda, y muestra el porqué.
+6. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
+7. **Inventario de todos los insumos:** baja cuando cocina termina un plato y sube con cada recepción. Permite registrar pérdidas y corregir con un conteo. Cada cambio queda en un historial.
+8. **Sugerencia por demanda:** reemplaza a la inicial. Calcula cuánto pedir según las ventas y lo que queda, y muestra el porqué.
 
 El **panel del dueño** crece con los niveles: primero gasto, precios y cumplimiento por proveedor; después margen por plato, consumo y días de inventario.
+
+**El enlace privado.** El caso pide hacer los pedidos desde CoWorker *en vez de* por WhatsApp o teléfono. WhatsApp solo avisa; el pedido y la respuesta viven en CoWorker. Así el proveedor participa sin registrarse y su respuesta no se pierde en un chat.
+
+- Cada enlace es difícil de adivinar, muestra un solo pedido y deja de aceptar cambios cuando se recibe la mercadería.
+- Si el proveedor cambia algo, el dueño ve la diferencia y la acepta o cancela el pedido.
+- Si prefiere contestar por chat, el dueño anota la respuesta a mano.
+
+**Pérdidas de insumos.** Son parte normal de la operación: una lechuga se pudre, un frasco se quiebra. Hay tres casos distintos:
+
+| Caso | Ejemplo | Qué pasa |
+| --- | --- | --- |
+| Llega en mal estado | 2 de 10 lechugas vienen podridas | Se rechazan al recibir. No entran al inventario y se reclaman si vienen cobradas |
+| Se pierde en el local | Una lechuga se pudre en el refrigerador | Cocina registra insumo, cantidad y motivo. Baja el inventario y se muestra el costo, según el último precio pagado |
+| Nadie la registró | El conteo da menos de lo esperado | Queda como diferencia sin explicar, separada de las pérdidas conocidas |
+
+Registrar una pérdida debe tomar segundos y no exige decir quién fue responsable; si se siente como un castigo, nadie la anota.
+
+**Efecto en la compra:** la pérdida baja lo que queda, así que se repone. Pero si un insumo se echa a perder seguido, reponer lo mismo repite el problema. En ese caso CoWorker avisa y propone **comprar menos cantidad, más seguido**.
 
 **Cómo se calcula la sugerencia por demanda:** consumo esperado hasta la próxima entrega + reserva − lo que queda − lo que ya viene en camino.
 
@@ -182,11 +201,25 @@ Partimos con el promedio de ventas por día de la semana. Es fácil de explicar 
 | Lotes, vencimientos y varias bodegas | Suman trabajo diario; el inventario es útil sin ellos |
 | Preparaciones intermedias, como salsas o caldos | En la primera versión se cargan como insumos dentro de cada plato |
 | Envío automático de pedidos | Primero la sugerencia debe ganarse la confianza del dueño |
-| Portal o registro de proveedores | No hace falta para empezar |
+| Cuentas y portal completo para proveedores | El enlace privado basta para confirmar un pedido |
 | Pago con AndCo. y financiamiento | Son los pasos siguientes de la integración |
 | Reclamo automático de facturas | Tiene efectos legales, así que lo decide una persona |
 
-En el prototipo, Openfactura y WhatsApp se simulan, y toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
+En el prototipo, la página del proveedor funciona de verdad; Openfactura y el envío por WhatsApp se simulan, y toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
+
+### Qué se construyó y qué se puede mejorar
+
+El **nivel 1 está completo** en el prototipo, salvo que Openfactura y el envío por WhatsApp son simulados. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
+
+| Tema del nivel 2 | Hoy en el prototipo | Qué mejorar |
+| --- | --- | --- |
+| **Recetas** | Vienen cargadas y simplificadas; se ven con su costo, pero no se pueden editar | Editor, plantillas por plato e insumos creados desde las facturas. Es lo primero: sin recetas propias no hay nivel 2 |
+| **Predicción** | Promedio de los últimos 28 días por día de la semana, con pantalla propia y desvío de la última semana | Feriados, clima y tendencia, solo si aciertan más que el promedio |
+| **Reserva y días de entrega** | Fijos para cada insumo y proveedor | Calcularlos con la variación de las ventas y las entregas reales |
+| **Pérdidas repetidas** | Con 3 pérdidas en 14 días, cubre la mitad de los días. Es una regla nuestra, sin validar | Ajustarla por insumo, según cuánto se pierde y cuánto dura |
+| **Conteos** | Advierte qué perecibles pasaron su plazo de conteo, que es fijo por insumo | Pedir cada día unos pocos insumos, empezando por los más caros |
+| **Margen y consumo real** | Costo de insumos por plato, costo de pérdidas y días de inventario | Margen que incluya mermas y preparaciones, consumo esperado contra real y compras por fuera estimadas |
+| **Preparaciones** | Cada plato descuenta insumos directos | Salsas, caldos y rendimiento, como el peso que pierde la carne al limpiarla |
 
 ### Métricas
 
@@ -218,6 +251,7 @@ Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corr
 | Riesgo | Por qué importa | Qué haríamos |
 | --- | --- | --- |
 | **El dueño sigue pidiendo por WhatsApp porque es más rápido** | Afecta la base: sin pedidos en la app, CoWorker no conoce la operación | Repetir un pedido debe tomar menos que escribirlo. Medir cuánto demora y qué parte de las compras pasa por fuera |
+| **El proveedor no abre el enlace** | El pedido queda sin confirmar | Página simple, sin cuenta ni contraseña. El dueño puede copiar el pedido como mensaje con un botón y anotar la respuesta |
 | **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Dejarlo para el nivel 2, cuando la app ya demostró valor. Cargar las recetas partiendo de plantillas y de los platos más vendidos |
 | **El inventario se desajusta** | Si no se anotan mermas o porciones distintas, la sugerencia falla y se pierde la confianza | Conteos cortos y rotativos de los insumos más caros; mostrar cuándo fue el último conteo |
 | **Compras sin factura** | Las ferias y mercados no entran por Openfactura | Registro manual rápido; empezar con restaurantes de proveedores estables y formales |
@@ -242,7 +276,7 @@ Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corr
 Sin confirmar con restaurantes ni con Haulmer:
 
 1. Lo que anuncia el sitio de CoWorker está disponible para sus clientes.
-2. Los restaurantes del piloto tienen proveedores estables que facturan y aceptan pedidos por WhatsApp.
+2. Los restaurantes del piloto tienen proveedores estables que facturan y están dispuestos a confirmar desde un enlace recibido por WhatsApp.
 3. El restaurante puede recibir sus facturas en Openfactura, con el detalle de productos.
 4. Los restaurantes chinos comparten suficientes platos e insumos para que las plantillas sirvan.
 5. Alguien del equipo puede dedicar unos minutos por semana a contar inventario.

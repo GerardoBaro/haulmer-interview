@@ -10,7 +10,7 @@ export function crearDB(): D1Database {
   const preparar = (sql: string, args: any[] = []): any => {
     const ejecutar = () => {
       const q = sqlite.query(sql);
-      if (/^\s*SELECT/i.test(sql)) return { results: q.all(...args), meta: { changes: 0 } };
+      if (/^\s*(SELECT|WITH)/i.test(sql)) return { results: q.all(...args), meta: { changes: 0 } };
       return { results: [], meta: { changes: q.run(...args).changes } };
     };
     return { bind: (...a: any[]) => preparar(sql, a), all: async () => ejecutar(), run: async () => ejecutar(), ejecutar };
