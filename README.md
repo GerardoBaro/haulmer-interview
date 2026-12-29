@@ -73,6 +73,8 @@ Tuve que corregir sobre todo el alcance, porque tendía a extenderse, el aviso a
 | README y preparación de la presentación | 0,5 |
 | **Total** | **4** |
 
+Tiempo mío; no incluye el trabajo autónomo del agente.
+
 ## Más detalle
 
 | Documento | Contenido |
