@@ -25,6 +25,7 @@ Base para justificar las decisiones de la Parte A. Investigado en diciembre de 2
 | Trayectoria común: trabajar en el local de un conocido, ahorrar, abrir el propio y traer a la familia (mismo estudio) | 🟢 |
 | Hay unas 30.000 personas de origen chino en Chile; más del 60% de los inmigrantes chinos vive en Santiago (mismo estudio) | 🟢 |
 | En algunos locales nadie habla chino y el dueño ya no es chino ([relato de viaje de un académico, 2026](https://www.bilibili.com/opus/1242565606790660115)) | 🟡 |
+| En el barrio chino de Santiago, la mayoría de los nuevos inmigrantes tiene poca formación y no habla español; las tiendas contratan de 1 a 5 personas hispanohablantes para atender. El idioma y las diferencias culturales también dificultaban el trato con abogados chilenos (mismo estudio, caso de la Sra. J). Trata de comerciantes, no de restaurantes | 🟡 |
 | No hay un conteo actual. Las cifras encontradas se contradicen: unos 500 en la Región Metropolitana ([2003](https://periodismo.uchile.cl/themoroso/2003/3/consumidores/chinafood.html)) y casi 200 abiertos en Santiago en 30 años ([The World](https://theworld.org/stories/2016/08/02/chopstick-diplomacy-chile)) | 🟡 |
 
 **Lectura:** son negocios familiares con comensales chilenos. El producto tiene que cruzar idiomas: dueño o cocina en chino, y garzones, clientes y muchos proveedores en español.

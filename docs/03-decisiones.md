@@ -67,6 +67,13 @@ Todo restaurante tiene que comprar. Si CoWorker lo ayuda a armar el pedido, cada
 
 Ese es el conocimiento mínimo que la app asegura, aunque el restaurante no use TUU, no tome pedidos en CoWorker ni haya cargado sus recetas. Lo demás se suma encima.
 
+**Por qué pedir por CoWorker y no directo por WhatsApp:**
+
+- El pedido ya viene armado a partir del anterior.
+- Una sola revisión cubre a todos los proveedores.
+- Lo que llega se puede comparar con lo que se pidió.
+- El dueño lo prepara en su idioma y el proveedor lo recibe en español.
+
 **Su límite:** el pedido muestra lo que se quiso comprar, no lo que llegó ni lo que se consumió. Para eso hacen falta la recepción, las ventas, las recetas y los conteos. Tampoco muestra las compras hechas por fuera.
 
 ### Qué se puede hacer con cada dato
@@ -94,9 +101,22 @@ Las recetas son la pieza que une todo: sin ellas, ventas y compras son dos lista
 
 ### Cómo suma restaurantes
 
+**El argumento principal: facilita la relación con proveedores en Chile a dueños que vienen de otro idioma y otra cultura.** Es una ayuda pensada para el segmento de CoWorker, no una función genérica de inventario.
+
+| Dificultad | Cómo ayuda CoWorker |
+| --- | --- |
+| Pedir y aclarar en español | El dueño trabaja en chino; el proveedor recibe un mensaje claro en español |
+| Reclamar cuando algo no calza | Muestra la diferencia con datos y prepara el mensaje en español |
+| Conocer las reglas locales, como la factura y el plazo para reclamarla | Explica cada paso en su idioma y avisa los plazos |
+| Depender de un familiar o empleado que hable español | El historial y los acuerdos quedan en la app, no en una persona |
+
+**Qué lo respalda:** un estudio en el barrio chino de Santiago encontró que la mayoría de los nuevos inmigrantes que trabajan ahí no habla español, y que el idioma y las diferencias culturales dificultaban su trato con abogados chilenos ([detalle](04-mercado-restaurantes.md#2-restaurantes-chinos-en-chile)). **Es evidencia indirecta:** trata de comerciantes, no de restaurantes ni de proveedores de alimentos.
+
+Otros motivos:
+
 - **Cierra una brecha visible.** En la propia tabla comparativa de CoWorker, Garzoon aparece con "platos y recetas" y CoWorker no. Fudo y Toteat ofrecen inventario y recetas desde su plan Avanzado ([detalle](04-mercado-restaurantes.md#8-inventario-y-compras-qué-dice-la-evidencia)).
 - **Mejora la oferta actual.** CoWorker es gratis con el uso de TUU. Incluir gestión de inventario y compras le daría a un restaurante chico algo que otros cobran en planes superiores.
-- **Se puede probar sin cambiar de caja.** Revisar facturas no necesita las ventas. Sirve para entrar junto al sistema actual, y conectar el resto es la razón para cambiarse.
+- **Se puede probar sin cambiar de caja.** Pedir a los proveedores de siempre no necesita las ventas. Sirve para entrar junto al sistema actual, y conectar el resto es la razón para cambiarse.
 - **Da motivos para quedarse.** Las recetas, los precios y el historial valen más cada mes.
 
 No tenemos evidencia directa de que esto atraiga o retenga restaurantes. Es lo que el piloto debe probar.
@@ -137,7 +157,7 @@ Incluye el ciclo completo con **inventario de todos los insumos**:
 1. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
 2. **Inventario:** baja con cada venta y sube con cada recepción. Permite registrar mermas y corregir con un conteo. Cada cambio queda en un historial.
 3. **Sugerencia de compra:** calcula cuánto pedir a cada proveedor y muestra el porqué.
-4. **Pedido:** el dueño lo ajusta y lo envía por WhatsApp. El proveedor no instala nada.
+4. **Pedido:** el dueño lo ajusta en su idioma y lo envía en español por WhatsApp. El proveedor no instala nada.
 5. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto.
 6. **Factura:** se compara con el pedido y la recepción. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
 7. **Panel:** los indicadores de arriba.
@@ -177,6 +197,7 @@ Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corr
 
 | Riesgo | Por qué importa | Qué haríamos |
 | --- | --- | --- |
+| **El dueño sigue pidiendo por WhatsApp porque es más rápido** | Afecta la base: sin pedidos en la app, CoWorker no conoce la operación | Repetir un pedido debe tomar menos que escribirlo. Medir cuánto demora y qué parte de las compras pasa por fuera |
 | **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Cargar las recetas junto con la carta, partiendo de plantillas y de los platos más vendidos |
 | **El inventario se desajusta** | Si no se anotan mermas o porciones distintas, la sugerencia falla y se pierde la confianza | Conteos cortos y rotativos de los insumos más caros; mostrar cuándo fue el último conteo |
 | **Compras sin factura** | Las ferias y mercados no entran por Openfactura | Registro manual rápido; empezar con restaurantes de proveedores estables y formales |
@@ -205,6 +226,7 @@ Sin confirmar con restaurantes ni con Haulmer:
 3. El restaurante puede recibir sus facturas en Openfactura, con el detalle de productos.
 4. Los restaurantes chinos comparten suficientes platos e insumos para que las plantillas sirvan.
 5. Alguien del equipo puede dedicar unos minutos por semana a contar inventario.
-6. Las mermas, alzas y errores de cobro suman lo suficiente para que controlarlos valga la pena.
+6. El idioma y la cultura dificultan hoy el trato con proveedores, y los dueños lo ven como un problema que quieren resolver.
+7. Las mermas, alzas y errores de cobro suman lo suficiente para que controlarlos valga la pena.
 
 **Qué nos haría cambiar de opinión:** que cobrar en la mesa todavía no funcione en CoWorker (volveríamos a la 2), que la mayoría de las compras no tenga factura, o que los restaurantes del piloto dejen de contar inventario antes de la semana 8.
