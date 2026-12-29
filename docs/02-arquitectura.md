@@ -23,6 +23,7 @@ El prototipo corre en local con `cf dev`. No requiere deploy.
 ├── docs/                  # Análisis, arquitectura, decisiones e investigación
 ├── app/                   # Interfaz en React
 │   └── components/ui/     # Componentes de shadcn, adaptados a uso táctil
+├── presentacion/          # Presentación con el prototipo en vivo, en /presentacion/
 ├── server/                # API y reglas de negocio
 ├── migrations/            # Esquema y datos de prueba de D1
 ├── tests/                 # Pruebas de la API

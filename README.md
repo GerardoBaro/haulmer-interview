@@ -24,6 +24,8 @@ El panel **Demo**, abajo a la izquierda, cambia de persona y reinicia los datos.
 | `bun test` | Prueba la API y las reglas de negocio |
 | `bun run typecheck` | Revisa los tipos |
 
+La **presentación** está en `/presentacion/`, en la misma dirección. Avanza con las flechas y reinicia los datos de ejemplo al abrirla.
+
 ### Recorrido principal
 
 1. Como **Sra. Chen**, entra a **Compras**, abre Distribuidora Central, sube el arroz a 2 sacos y envía el pedido.

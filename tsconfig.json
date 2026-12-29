@@ -1,5 +1,5 @@
 {
-  "include": ["app", "server", "tests", "*.config.ts", ".cloudflare/types"],
+  "include": ["presentacion", "app", "server", "tests", "*.config.ts", ".cloudflare/types"],
   "compilerOptions": {
     "target": "es2024",
     "lib": ["DOM", "DOM.Iterable", "es2024"],
