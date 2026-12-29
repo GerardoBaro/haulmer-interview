@@ -187,7 +187,8 @@ td.pendiente, .filas .pendiente { font-weight: 700; }
   .comandas { grid-template-columns: minmax(0, 1fr); }
   .recibir li { grid-template-columns: 1fr 1fr; }
   .inventario :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { display: none; }
-  .inventario :is(th, td):nth-child(3) { white-space: normal; }
+  .inventario :is(th, td) { padding-right: 0.5rem; white-space: normal; }
+  .inventario :is(th, td):last-child { padding-right: 0; }
   .acciones-fila .enlace { display: block; margin: 0 0 0 auto; }
   .recibir li > :first-child { grid-column: 1 / -1; }
   .carta li { grid-template-columns: 1fr auto 112px; gap: 0.75rem; }
