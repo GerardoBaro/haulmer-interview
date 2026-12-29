@@ -213,12 +213,12 @@ El **nivel 1 está completo** en el prototipo, salvo que Openfactura y el envío
 
 | Tema del nivel 2 | Hoy en el prototipo | Qué mejorar |
 | --- | --- | --- |
-| **Recetas** | Vienen cargadas y simplificadas; no se pueden editar | Editor, plantillas por plato e insumos creados desde las facturas. Es lo primero: sin recetas propias no hay nivel 2 |
-| **Predicción** | Promedio de los últimos 28 días por día de la semana | Feriados, clima y tendencia, solo si aciertan más que el promedio |
+| **Recetas** | Vienen cargadas y simplificadas; se ven con su costo, pero no se pueden editar | Editor, plantillas por plato e insumos creados desde las facturas. Es lo primero: sin recetas propias no hay nivel 2 |
+| **Predicción** | Promedio de los últimos 28 días por día de la semana, con pantalla propia y desvío de la última semana | Feriados, clima y tendencia, solo si aciertan más que el promedio |
 | **Reserva y días de entrega** | Fijos para cada insumo y proveedor | Calcularlos con la variación de las ventas y las entregas reales |
 | **Pérdidas repetidas** | Con 3 pérdidas en 14 días, cubre la mitad de los días. Es una regla nuestra, sin validar | Ajustarla por insumo, según cuánto se pierde y cuánto dura |
-| **Conteos** | El usuario elige qué contar | Pedir cada día unos pocos insumos, empezando por los más caros |
-| **Margen y consumo real** | Solo costo de pérdidas y días de inventario | Margen por plato, consumo esperado contra real y compras por fuera estimadas |
+| **Conteos** | Advierte qué perecibles pasaron su plazo de conteo, que es fijo por insumo | Pedir cada día unos pocos insumos, empezando por los más caros |
+| **Margen y consumo real** | Costo de insumos por plato, costo de pérdidas y días de inventario | Margen que incluya mermas y preparaciones, consumo esperado contra real y compras por fuera estimadas |
 | **Preparaciones** | Cada plato descuenta insumos directos | Salsas, caldos y rendimiento, como el peso que pierde la carne al limpiarla |
 
 ### Métricas

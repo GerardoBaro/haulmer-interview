@@ -1,106 +1,96 @@
-import { type FormEvent, useState } from "react";
-import { enviar, type Plato, useAccion } from "../api.ts";
-import { Dialogo, Fallo, Titulo } from "../componentes.tsx";
+import { type FormEvent, useId, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelectOption } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
+import { enviar, type Plato } from "../api.ts";
+import { useAccion } from "../avisos.ts";
+import { Campo, Dialogo, Lista, Monto, Seccion, Titulo } from "../componentes.tsx";
 import { leerMonto, pesos, plural } from "../formato.ts";
 import { useSesion } from "../sesion.tsx";
 
 export function Carta() {
-  const { yo, catalogo, recargar } = useSesion();
+  const { yo, catalogo } = useSesion();
   const editable = yo.role === "dueno";
   const [editar, setEditar] = useState<Plato | "nuevo">();
-  const { ocupado, fallo, ejecutar } = useAccion();
   const categorias = [...new Set(catalogo.dishes.map((d) => d.category))];
   const agotados = catalogo.dishes.filter((d) => !d.available).length;
-  const alternar = (d: Plato) => ejecutar(async () => (await enviar(`/platos/${d.id}`, { available: !d.available }, "PATCH"), await recargar()));
   return (
     <>
       <Titulo
-        extra={
-          editable && (
-            <button type="button" className="principal" onClick={() => setEditar("nuevo")}>
-              Agregar plato
-            </button>
-          )
-        }
+        bajada={`${plural(catalogo.dishes.length, "plato")}, ${plural(agotados, "agotado")}`}
+        extra={editable && <Button onClick={() => setEditar("nuevo")}>Agregar plato</Button>}
       >
         Carta
       </Titulo>
-      <p className="bajada">
-        {plural(catalogo.dishes.length, "plato")}, {plural(agotados, "agotado")}
-      </p>
-      <Fallo>{fallo}</Fallo>
       {categorias.map((c) => (
-        <section key={c} className="bloque">
-          <h2>{c}</h2>
-          <ul className="carta">
+        <Seccion key={c} titulo={c}>
+          <ul>
             {catalogo.dishes
               .filter((d) => d.category === c)
               .map((d) => (
-                <li key={d.id}>
-                  <span>{d.name}</span>
-                  {editable ? (
-                    <button type="button" className="enlace monto" onClick={() => setEditar(d)} aria-label={`Cambiar precio de ${d.name}`}>
-                      {pesos(d.price)}
-                    </button>
-                  ) : (
-                    <span className="monto">{pesos(d.price)}</span>
-                  )}
-                  <label className="disponible">
-                    <input type="checkbox" checked={!!d.available} disabled={ocupado} onChange={() => alternar(d)} aria-label={`${d.name} disponible`} />
-                    {d.available ? "Disponible" : "Agotado"}
-                  </label>
-                </li>
+                <Fila key={d.id} plato={d} editar={editable ? () => setEditar(d) : undefined} />
               ))}
           </ul>
-        </section>
+        </Seccion>
       ))}
       {editar && <Editar plato={editar === "nuevo" ? undefined : editar} categorias={categorias} cerrar={() => setEditar(undefined)} />}
     </>
   );
 }
 
+function Fila({ plato: d, editar }: { plato: Plato; editar?: () => void }) {
+  const id = useId();
+  const { ocupado, ejecutar } = useAccion();
+  const alternar = (available: boolean) => ejecutar(() => enviar(`/platos/${d.id}`, { available }, "PATCH"), `${d.name}: ${available ? "disponible" : "agotado"}`);
+  return (
+    <li className="grid min-h-12 grid-cols-[1fr_auto_8rem] items-center gap-3 border-b md:gap-6">
+      <span>{d.name}</span>
+      {editar ? (
+        <Button variant="link" onClick={editar} aria-label={`Cambiar precio de ${d.name}`}>
+          {pesos(d.price)}
+        </Button>
+      ) : (
+        <Monto>{pesos(d.price)}</Monto>
+      )}
+      <span className="flex items-center gap-2">
+        <Switch id={id} checked={!!d.available} disabled={ocupado} onCheckedChange={alternar} aria-label={`${d.name} disponible`} />
+        <Label htmlFor={id}>{d.available ? "Disponible" : "Agotado"}</Label>
+      </span>
+    </li>
+  );
+}
+
 function Editar({ plato, categorias, cerrar }: { plato?: Plato; categorias: string[]; cerrar: () => void }) {
-  const { recargar } = useSesion();
-  const { ocupado, fallo, ejecutar } = useAccion();
+  const { ocupado, ejecutar } = useAccion();
   const [name, setName] = useState("");
   const [category, setCategory] = useState(categorias[0] ?? "");
   const [price, setPrice] = useState(plato ? String(plato.price) : "");
-  const guardar = (e: FormEvent) => {
+  const guardar = async (e: FormEvent) => {
     e.preventDefault();
-    ejecutar(async () => {
-      const p = leerMonto(price) ?? 0;
-      await (plato ? enviar(`/platos/${plato.id}`, { price: p }, "PATCH") : enviar("/platos", { name, category, price: p }));
-      await recargar();
-      cerrar();
-    });
+    const p = leerMonto(price) ?? 0;
+    const r = await (plato
+      ? ejecutar(() => enviar(`/platos/${plato.id}`, { price: p }, "PATCH"), `${plato.name}: ${pesos(p)}`)
+      : ejecutar(() => enviar("/platos", { name, category, price: p }), `${name} agregado a la carta`));
+    if (r) cerrar();
   };
   return (
     <Dialogo titulo={plato?.name ?? "Agregar plato"} cerrar={cerrar}>
-      <form className="formulario" onSubmit={guardar}>
+      <form className="flex flex-col gap-4" onSubmit={guardar}>
         {!plato && (
           <>
-            <label className="campo">
-              Nombre
-              <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <label className="campo">
-              Categoría
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {categorias.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
+            <Campo etiqueta="Nombre" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+            <Lista etiqueta="Categoría" value={category} onChange={(e) => setCategory(e.target.value)}>
+              {categorias.map((c) => (
+                <NativeSelectOption key={c}>{c}</NativeSelectOption>
+              ))}
+            </Lista>
           </>
         )}
-        <label className="campo">
-          Precio con IVA
-          <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
-        </label>
-        <button className="principal" disabled={ocupado}>
+        <Campo etiqueta="Precio con IVA" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <Button type="submit" disabled={ocupado}>
           Guardar
-        </button>
-        <Fallo>{fallo}</Fallo>
+        </Button>
       </form>
     </Dialogo>
   );

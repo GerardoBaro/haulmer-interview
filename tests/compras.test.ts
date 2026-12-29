@@ -117,7 +117,7 @@ test("una pérdida baja el inventario con su costo; un conteo ajusta el resto", 
 });
 
 test("la sugerencia usa ventas si las hay, y si no repite el último pedido", () => {
-  const base = { id: 1, supplier_id: 1, name: "Arroz", unit: "g", pack: "kg", pack_size: 1000, reserve: 4000, stock: 10000, incoming: 0, last_qty: 7, price: 1, losses: 0, loss_cost: 0, counted_at: null } as const;
+  const base = { id: 1, supplier_id: 1, name: "Arroz", unit: "g", pack: "kg", pack_size: 1000, reserve: 4000, stock: 10000, incoming: 0, last_qty: 7, price: 1, losses: 0, loss_cost: 0, counted_at: null, check_days: null } as const;
   const uso = new Map(Array.from({ length: 28 }, (_, d) => [d, 6000]));
   const h = { hoy: 28, primero: 0, uso: new Map([[1, uso]]) };
   // El ejemplo de docs/03-decisiones.md: 18 + 4 − 10 = 12 kg.
@@ -138,7 +138,7 @@ test("la demo propone el pedido de la presentación", async () => {
   expect((await get("/api/compras")).map((c: any) => c.status)).toEqual(["changed", "confirmed", "closed", "closed", "closed"]);
   for (const i of await get("/api/inventario")) {
     expect(i.stock).toBeGreaterThanOrEqual(0);
-    const inicial = (await DB.prepare("SELECT qty FROM stock_movements WHERE supply_id = ? AND kind = 'count'").bind(i.id).all<{ qty: number }>()).results[0]!;
+    const inicial = (await DB.prepare("SELECT qty FROM stock_movements WHERE supply_id = ? AND reason = 'Conteo inicial'").bind(i.id).all<{ qty: number }>()).results[0]!;
     expect(inicial.qty).toBeGreaterThanOrEqual(0);
   }
 });

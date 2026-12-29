@@ -12,7 +12,7 @@ const periodo = (c: Context<App>) => {
 
 reportes.get("/ventas", async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT p.id AS receipt, p.amount, p.method, p.paid_at, o.id, o.table_name, o.customer, o.waiter
+    `SELECT p.id AS receipt, p.amount, p.method, p.paid_at, o.id, o.table_name, o.customer, o.address, o.waiter
      FROM payments p JOIN order_summary o ON o.id = p.order_id WHERE p.paid_at >= ? ORDER BY p.paid_at DESC, p.id DESC`,
   )
     .bind(periodo(c).desde)
@@ -26,7 +26,7 @@ reportes.get("/reporte", async (c) => {
   const [pagos, platos, categorias, garzones, anulados] = await db.batch([
     db
       .prepare(
-        `SELECT p.amount, p.method, p.paid_at, o.table_id FROM payments p JOIN orders o ON o.id = p.order_id
+        `SELECT p.amount, p.method, p.paid_at, o.table_id, o.address FROM payments p JOIN orders o ON o.id = p.order_id
          WHERE p.paid_at >= ? ORDER BY p.paid_at`,
       )
       .bind(desde),
@@ -56,7 +56,7 @@ reportes.get("/reporte", async (c) => {
       .bind(desde),
   ]);
 
-  const filas = (pagos?.results ?? []) as { amount: number; method: string; paid_at: number; table_id: number | null }[];
+  const filas = (pagos?.results ?? []) as { amount: number; method: string; paid_at: number; table_id: number | null; address: string | null }[];
   const sumar = (f: typeof filas) => f.reduce((s, p) => s + p.amount, 0);
 
   // Con "hoy" se agrupa por hora; con siete días, por día. Los tramos sin ventas valen cero.
@@ -75,7 +75,8 @@ reportes.get("/reporte", async (c) => {
     sales: sumar(filas),
     orders: filas.length,
     card: sumar(filas.filter((p) => p.method === "card")),
-    takeaway: sumar(filas.filter((p) => p.table_id === null)),
+    takeaway: sumar(filas.filter((p) => p.table_id === null && !p.address)),
+    delivery: sumar(filas.filter((p) => p.address)),
     cancelled: (anulados?.results[0] as { qty: number }).qty,
     timeline: [...tramos].map(([label, sales]) => ({ label: semana ? label : `${label} h`, sales })),
     dishes: platos?.results,

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { registrar } from "./acciones.ts";
 import { type App, cuerpo, entero, fechaValida, monto, texto } from "./comun.ts";
 import { diferencias, type ItemCompra } from "./diferencias.ts";
 import { fechaLocal } from "./fechas.ts";
@@ -97,7 +98,7 @@ compras.post("/compras", async (c) => {
   if (results[0]?.n !== items.length) return c.json({ error: "Ese proveedor no vende uno de los insumos." }, 400);
 
   const token = crypto.randomUUID();
-  const [, , creada] = await db.batch<{ id: number }>([
+  const { r } = await registrar<{ id: number }>(db, [
     db
       .prepare("INSERT INTO purchases (supplier_id, token, delivery_date, created_at) VALUES (?, ?, ?, ?)")
       .bind(b.supplierId, token, b.deliveryDate, Date.now()),
@@ -110,7 +111,7 @@ compras.post("/compras", async (c) => {
       .bind(json, token),
     db.prepare("SELECT id FROM purchases WHERE token = ?").bind(token),
   ]);
-  return c.json({ id: creada?.results[0]?.id }, 201);
+  return c.json({ id: r[2]?.results[0]?.id }, 201);
 });
 
 /** Guarda la respuesta. La del proveedor queda por revisar si cambia algo; la que anota el dueño ya está aceptada. */
@@ -131,7 +132,7 @@ async function responder(db: D1Database, id: number, b: Record<string, unknown>,
     b.date === compra.delivery_date &&
     items.every((r) => compra.items.some((i) => i.id === r.id && i.qty === r.qty && i.price === r.price));
   const estado = quien === "owner" || igual ? "confirmed" : "changed";
-  const [, r] = await db.batch([
+  const { r, accion } = await registrar(db, [
     db
       .prepare(
         `UPDATE purchase_items SET confirmed_qty = j.value ->> 'qty', confirmed_price = j.value ->> 'price'
@@ -146,8 +147,9 @@ async function responder(db: D1Database, id: number, b: Record<string, unknown>,
       )
       .bind(estado, b.date, texto(b.note, 200), quien, Date.now(), id),
   ]);
-  if (!r?.meta.changes) return { error: "Este pedido ya no acepta cambios.", estado: 409 as const };
-  return { ok: true as const };
+  if (!r[1]?.meta.changes) return { error: "Este pedido ya no acepta cambios.", estado: 409 as const };
+  // El proveedor no recibe la acción: corrige su respuesta desde el enlace.
+  return quien === "owner" ? { ok: true as const, accion } : { ok: true as const };
 }
 
 compras.post("/compras/:id/respuesta", async (c) => {
@@ -158,17 +160,21 @@ compras.post("/compras/:id/respuesta", async (c) => {
 /** Acepta los cambios que el dueño vio. Si el proveedor respondió otra vez entremedio, hay que revisarlos de nuevo. */
 compras.post("/compras/:id/aceptar", async (c) => {
   const { repliedAt } = await cuerpo(c);
-  const r = await c.env.DB.prepare("UPDATE purchases SET status = 'confirmed' WHERE id = ? AND status = 'changed' AND replied_at = ?")
-    .bind(Number(c.req.param("id")), Number(repliedAt))
-    .run();
-  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "La respuesta cambió. Revísala de nuevo." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB
+      .prepare("UPDATE purchases SET status = 'confirmed' WHERE id = ? AND status = 'changed' AND replied_at = ?")
+      .bind(Number(c.req.param("id")), Number(repliedAt)),
+  ]);
+  return accion ? c.json({ ok: true, accion }) : c.json({ error: "La respuesta cambió. Revísala de nuevo." }, 409);
 });
 
 compras.post("/compras/:id/cancelar", async (c) => {
-  const r = await c.env.DB.prepare("UPDATE purchases SET status = 'cancelled' WHERE id = ? AND status IN ('sent', 'changed', 'confirmed')")
-    .bind(Number(c.req.param("id")))
-    .run();
-  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "Ese pedido ya no se puede cancelar." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB
+      .prepare("UPDATE purchases SET status = 'cancelled' WHERE id = ? AND status IN ('sent', 'changed', 'confirmed')")
+      .bind(Number(c.req.param("id"))),
+  ]);
+  return accion ? c.json({ ok: true, accion }) : c.json({ error: "Ese pedido ya no se puede cancelar." }, 409);
 });
 
 /** Registra lo que llegó. Solo lo que llegó bien entra al inventario. */
@@ -187,7 +193,7 @@ compras.post("/compras/:id/recepcion", async (c) => {
   if (!completos) return c.json({ error: "Revisa las cantidades recibidas." }, 400);
 
   const ahora = Date.now();
-  const [, , r] = await db.batch([
+  const { r, accion } = await registrar(db, [
     db
       .prepare(
         `UPDATE purchase_items SET received_qty = j.value ->> 'received', rejected_qty = j.value ->> 'rejected'
@@ -205,7 +211,7 @@ compras.post("/compras/:id/recepcion", async (c) => {
       .bind(ahora, id),
     db.prepare("UPDATE purchases SET status = 'received', received_at = ? WHERE id = ? AND status = 'confirmed'").bind(ahora, id),
   ]);
-  return r?.meta.changes ? c.json({ ok: true }) : c.json({ error: "Solo se recibe un pedido confirmado, y una sola vez." }, 409);
+  return r[2]?.meta.changes ? c.json({ ok: true, accion }) : c.json({ error: "Solo se recibe un pedido confirmado, y una sola vez." }, 409);
 });
 
 /** Busca la factura en Openfactura (simulado) y la guarda junto al pedido. */
@@ -220,7 +226,7 @@ compras.post("/compras/:id/factura", async (c) => {
     ...compra,
     items: compra.items.map((i) => ({ id: i.id, confirmed_qty: i.confirmed_qty!, confirmed_price: i.confirmed_price! })),
   });
-  await db.batch([
+  const { accion } = await registrar(db, [
     // Lo que no aparece en la factura queda en cero.
     db.prepare("UPDATE purchase_items SET invoiced_qty = 0 WHERE purchase_id = ?").bind(id),
     db
@@ -231,7 +237,7 @@ compras.post("/compras/:id/factura", async (c) => {
       .bind(JSON.stringify(f.lines), id),
     db.prepare("UPDATE purchases SET invoice_number = ?, invoiced_at = ? WHERE id = ?").bind(f.number, Date.now(), id),
   ]);
-  return c.json({ ok: true });
+  return c.json({ ok: true, accion });
 });
 
 /** La decisión final es de una persona. Registrar un reclamo no lo envía al SII. */
@@ -240,13 +246,13 @@ compras.post("/compras/:id/cerrar", async (c) => {
   if (resolution !== "accepted" && resolution !== "claimed" && resolution !== "no_invoice") {
     return c.json({ error: "Elige cómo cerrar el pedido." }, 400);
   }
-  const r = await c.env.DB.prepare(
-    `UPDATE purchases SET status = 'closed', resolution = ?1, closed_at = ?2
-     WHERE id = ?3 AND status = 'received' AND (invoice_number IS NULL) = (?1 = 'no_invoice')`,
-  )
-    .bind(resolution, Date.now(), Number(c.req.param("id")))
-    .run();
-  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "Ese pedido no se puede cerrar así." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB.prepare(
+      `UPDATE purchases SET status = 'closed', resolution = ?1, closed_at = ?2
+       WHERE id = ?3 AND status = 'received' AND (invoice_number IS NULL) = (?1 = 'no_invoice')`,
+    ).bind(resolution, Date.now(), Number(c.req.param("id"))),
+  ]);
+  return accion ? c.json({ ok: true, accion }) : c.json({ error: "Ese pedido no se puede cerrar así." }, 409);
 });
 
 /** Lo único que ve el proveedor: este pedido. No incluye ids del restaurante, inventario ni otros proveedores. */

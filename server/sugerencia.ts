@@ -1,6 +1,6 @@
 import { DIA, inicioDelDia } from "./fechas.ts";
 
-const VENTANA = 28;
+export const VENTANA = 28;
 const DIAS_PERDIDAS = 14;
 const PERDIDAS_FRECUENTES = 3;
 
@@ -19,6 +19,8 @@ export type Insumo = {
   losses: number;
   loss_cost: number;
   counted_at: number | null;
+  /** Cada cuántos días se revisa. null si no es perecible. */
+  check_days: number | null;
 };
 
 /** Consumo por insumo y día. El día 0 es el primero de la ventana y `hoy` es el último. */
@@ -31,46 +33,60 @@ export async function leerInventario(db: D1Database): Promise<{ insumos: Insumo[
   const [insumos, uso] = await db.batch([
     db
       .prepare(
-        `SELECT s.*,
+        `SELECT s.*, x.check_days,
            (SELECT COUNT(*) FROM stock_movements m WHERE m.supply_id = s.id AND m.kind = 'loss' AND m.created_at >= ?1) AS losses,
            (SELECT COALESCE(SUM(m.cost), 0) FROM stock_movements m WHERE m.supply_id = s.id AND m.kind = 'loss' AND m.created_at >= ?1) AS loss_cost,
            (SELECT MAX(m.created_at) FROM stock_movements m WHERE m.supply_id = s.id AND m.kind = 'count') AS counted_at
-         FROM supply_status s ORDER BY s.id`,
+         FROM supply_status s JOIN supplies x ON x.id = s.id ORDER BY s.id`,
       )
       .bind(ahora - DIAS_PERDIDAS * DIA),
     db
       .prepare(
-        `SELECT supply_id, CAST((created_at - ?1) / 86400000 AS INTEGER) AS dia, -SUM(qty) AS qty
+        `SELECT supply_id AS id, CAST((created_at - ?1) / 86400000 AS INTEGER) AS dia, -SUM(qty) AS qty
          FROM stock_movements WHERE kind = 'use' AND created_at >= ?1 GROUP BY 1, 2`,
       )
       .bind(desde),
   ]);
-  const porInsumo = new Map<number, Map<number, number>>();
+  return { insumos: (insumos?.results ?? []) as Insumo[], historial: armarHistorial((uso?.results ?? []) as FilaUso[]) };
+}
+
+export type FilaUso = { id: number; dia: number; qty: number };
+
+export function armarHistorial(filas: FilaUso[]): Historial {
+  const uso = new Map<number, Map<number, number>>();
   let primero = VENTANA;
-  for (const f of (uso?.results ?? []) as { supply_id: number; dia: number; qty: number }[]) {
-    if (!porInsumo.has(f.supply_id)) porInsumo.set(f.supply_id, new Map());
-    porInsumo.get(f.supply_id)!.set(f.dia, f.qty);
+  for (const f of filas) {
+    if (!uso.has(f.id)) uso.set(f.id, new Map());
+    uso.get(f.id)!.set(f.dia, f.qty);
     primero = Math.min(primero, f.dia);
   }
-  return { insumos: (insumos?.results ?? []) as Insumo[], historial: { hoy: VENTANA, primero, uso: porInsumo } };
+  return { hoy: VENTANA, primero, uso };
+}
+
+/** Lo esperado para un día: el promedio de ese día de la semana, solo con datos anteriores a `hasta`. */
+export function esperadoEn(h: Historial, id: number, dia: number, hasta = h.hoy): number {
+  const uso = h.uso.get(id);
+  if (!uso || h.primero >= hasta) return 0;
+  const promedio = (es: (d: number) => boolean) => {
+    let suma = 0;
+    let n = 0;
+    for (let d = h.primero; d < hasta; d++) {
+      if (!es(d)) continue;
+      suma += uso.get(d) ?? 0;
+      n++;
+    }
+    return n ? suma / n : null;
+  };
+  return promedio((d) => (dia - d) % 7 === 0) ?? promedio(() => true) ?? 0;
 }
 
 /** Consumo esperado desde ahora y por `dias` días, con el promedio de cada día de la semana. */
 export function usoEsperado(h: Historial, insumo: number, dias: number): number {
-  const uso = h.uso.get(insumo);
-  if (!uso || h.primero >= h.hoy) return 0;
-  const promedio = (es: (d: number) => boolean) => {
-    let suma = 0;
-    let n = 0;
-    for (let d = h.primero; d < h.hoy; d++) if (es(d)) (suma += uso.get(d) ?? 0), n++;
-    return n ? suma / n : null;
-  };
-  const general = promedio(() => true) ?? 0;
   let total = 0;
   for (let k = 0; k < dias; k++) {
-    const delDia = promedio((d) => (h.hoy + k - d) % 7 === 0) ?? general;
+    const delDia = esperadoEn(h, insumo, h.hoy + k);
     // De hoy solo falta lo que aún no se ha consumido.
-    total += k === 0 ? Math.max(0, delDia - (uso.get(h.hoy) ?? 0)) : delDia;
+    total += k === 0 ? Math.max(0, delDia - (h.uso.get(insumo)?.get(h.hoy) ?? 0)) : delDia;
   }
   return Math.round(total);
 }

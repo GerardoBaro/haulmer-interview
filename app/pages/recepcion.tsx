@@ -1,8 +1,11 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { type Compra, type CompraResumen, enviar, useAccion, useDatos } from "../api.ts";
-import { Contador } from "../compras.tsx";
-import { Fallo, Titulo } from "../componentes.tsx";
+import { useNavigate, useParams } from "react-router";
+import { Button } from "@/components/ui/button";
+import { Field, FieldTitle } from "@/components/ui/field";
+import { ItemGroup } from "@/components/ui/item";
+import { type Compra, type CompraResumen, enviar, useDatos } from "../api.ts";
+import { useAccion } from "../avisos.ts";
+import { BotonEnlace, Contador, Detalle, Fallo, FilaEnlace, Titulo, Vacio } from "../componentes.tsx";
 import { envases, verFecha } from "../formato.ts";
 import { useSesion } from "../sesion.tsx";
 
@@ -13,18 +16,16 @@ export function Recepciones() {
     <>
       <Titulo>Recepción</Titulo>
       <Fallo>{error}</Fallo>
-      {data && !pedidos.length && <p className="vacio">No hay pedidos confirmados por recibir.</p>}
-      <ul className="filas">
+      {data && !pedidos.length && <Vacio>No hay pedidos confirmados por recibir.</Vacio>}
+      <ItemGroup className="gap-2">
         {pedidos.map((p) => (
-          <li key={p.id}>
-            <Link to={`/recepcion/${p.id}`}>
-              <strong>{p.supplier}</strong>
-              <span>Entrega {verFecha(p.delivery_date)}</span>
-              <span>Pedido {p.id}</span>
-            </Link>
-          </li>
+          <FilaEnlace key={p.id} to={`/recepcion/${p.id}`}>
+            <strong>{p.supplier}</strong>
+            <span>Entrega {verFecha(p.delivery_date)}</span>
+            <span>Pedido {p.id}</span>
+          </FilaEnlace>
         ))}
-      </ul>
+      </ItemGroup>
     </>
   );
 }
@@ -35,16 +36,10 @@ export function Recepcion() {
   if (!p) return <Fallo>{error}</Fallo>;
   return (
     <>
-      <Titulo
-        extra={
-          <Link className="boton" to="/recepcion">
-            Volver a recepción
-          </Link>
-        }
-      >
+      <Titulo extra={<BotonEnlace to="/recepcion">Volver a recepción</BotonEnlace>} bajada="Corrige solo lo que sea distinto. Lo rechazado no entra al inventario.">
         Recibir de {p.supplier}
       </Titulo>
-      {p.status === "confirmed" ? <Formulario p={p} /> : <p className="vacio">Este pedido no está listo para recibir.</p>}
+      {p.status === "confirmed" ? <Formulario p={p} /> : <Vacio>Este pedido no está listo para recibir.</Vacio>}
     </>
   );
 }
@@ -52,46 +47,40 @@ export function Recepcion() {
 function Formulario({ p }: { p: Compra }) {
   const { yo } = useSesion();
   const navegar = useNavigate();
-  const { ocupado, fallo, ejecutar } = useAccion();
+  const { ocupado, ejecutar } = useAccion();
   const [lineas, setLineas] = useState(() => p.items.map((i) => ({ id: i.id, received: i.confirmed_qty ?? 0, rejected: 0 })));
   const cambiar = (id: number, c: { received?: number; rejected?: number }) => setLineas((ls) => ls.map((l) => (l.id === id ? { ...l, ...c } : l)));
-  const guardar = (e: FormEvent) => {
+  const guardar = async (e: FormEvent) => {
     e.preventDefault();
-    ejecutar(async () => {
-      await enviar(`/compras/${p.id}/recepcion`, { items: lineas });
-      navegar(yo.role === "dueno" ? `/compras/${p.id}` : "/recepcion");
-    });
+    const r = await ejecutar(() => enviar(`/compras/${p.id}/recepcion`, { items: lineas }), `Recibido: ${p.supplier}`);
+    if (r) navegar(yo.role === "dueno" ? `/compras/${p.id}` : "/recepcion");
   };
   return (
-    <form onSubmit={guardar}>
-      <p className="bajada">Corrige solo lo que sea distinto. Lo rechazado no entra al inventario.</p>
-      <ul className="respuesta recibir">
+    <form className="flex max-w-3xl flex-col items-start gap-5" onSubmit={guardar}>
+      <ul className="w-full">
         {p.items.map((i) => {
           const l = lineas.find((x) => x.id === i.id)!;
           return (
-            <li key={i.id}>
-              <span>
+            <li key={i.id} className="grid grid-cols-2 items-center gap-x-6 gap-y-3 border-b py-3.5 md:grid-cols-[1fr_auto_auto]">
+              <span className="col-span-2 md:col-span-1">
                 <strong>{i.name}</strong>
-                <small>
-                  Confirmado: {envases(i.confirmed_qty ?? 0, i.pack)}
-                </small>
+                <Detalle>Confirmado: {envases(i.confirmed_qty ?? 0, i.pack)}</Detalle>
               </span>
-              <div className="campo">
-                Llegó bien
+              <Field>
+                <FieldTitle>Llegó bien</FieldTitle>
                 <Contador nombre={`${i.name} que llegó bien`} valor={l.received} cambiar={(received) => cambiar(i.id, { received })} />
-              </div>
-              <div className="campo">
-                En mal estado
+              </Field>
+              <Field>
+                <FieldTitle>En mal estado</FieldTitle>
                 <Contador nombre={`${i.name} en mal estado`} valor={l.rejected} cambiar={(rejected) => cambiar(i.id, { rejected })} />
-              </div>
+              </Field>
             </li>
           );
         })}
       </ul>
-      <button className="principal" disabled={ocupado}>
+      <Button type="submit" disabled={ocupado}>
         Guardar recepción
-      </button>
-      <Fallo>{fallo}</Fallo>
+      </Button>
     </form>
   );
 }

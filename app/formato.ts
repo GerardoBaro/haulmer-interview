@@ -7,9 +7,9 @@ export const aHora = (ms: number) => hora.format(ms);
 export const aFecha = (ms: number) => fecha.format(ms);
 export const minutos = (desde: number) => Math.max(0, Math.floor((Date.now() - desde) / 60_000));
 export const plural = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`;
-/** "Mesa 4" o "Para llevar, Ana". */
-export const lugar = (p: { table_name: string | null; customer: string }) =>
-  p.table_name ? `Mesa ${p.table_name}` : `Para llevar, ${p.customer}`;
+/** "Mesa 4", "Delivery, Ana" o "Para llevar, Ana". */
+export const lugar = (p: { table_name: string | null; customer: string; address: string | null }) =>
+  p.table_name ? `Mesa ${p.table_name}` : `${p.address ? "Delivery" : "Para llevar"}, ${p.customer}`;
 /** Lee "$12.500" como 12500. Vacío da null. */
 export const leerMonto = (s: string) => {
   const d = s.replace(/\D/g, "");
@@ -38,3 +38,5 @@ export const leerDecimal = (s: string) => {
   const t = s.trim().replace(",", ".");
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 };
+/** Días de calendario: "hoy", "ayer" o "hace 5 días". */
+export const haceDias = (n: number) => (n === 0 ? "hoy" : n === 1 ? "ayer" : `hace ${n} días`);

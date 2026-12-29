@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { registrar } from "./acciones.ts";
 import { type App, cuerpo, entero, monto, texto } from "./comun.ts";
 
 export const caja = new Hono<App>();
@@ -19,14 +20,14 @@ caja.get("/caja", async (c) => {
 caja.post("/caja/abrir", async (c) => {
   const b = await cuerpo(c);
   if (!monto(b.amount)) return c.json({ error: "Escribe el efectivo inicial." }, 400);
-  const r = await c.env.DB.prepare(
-    `INSERT INTO cash_sessions (staff_id, opened_at, opening_amount)
-     SELECT id, ?, ? FROM staff WHERE id = ? AND role IN ('caja', 'dueno')
-     AND NOT EXISTS (SELECT 1 FROM cash_sessions WHERE closed_at IS NULL)`,
-  )
-    .bind(Date.now(), b.amount, Number(b.staffId))
-    .run();
-  return r.meta.changes ? c.json({ ok: true }, 201) : c.json({ error: "La caja ya está abierta o no tienes permiso." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB.prepare(
+      `INSERT INTO cash_sessions (staff_id, opened_at, opening_amount)
+       SELECT id, ?, ? FROM staff WHERE id = ? AND role IN ('caja', 'dueno')
+       AND NOT EXISTS (SELECT 1 FROM cash_sessions WHERE closed_at IS NULL)`,
+    ).bind(Date.now(), b.amount, Number(b.staffId)),
+  ]);
+  return accion ? c.json({ ok: true, accion }, 201) : c.json({ error: "La caja ya está abierta o no tienes permiso." }, 409);
 });
 
 caja.post("/caja/movimiento", async (c) => {
@@ -36,26 +37,26 @@ caja.post("/caja/movimiento", async (c) => {
     return c.json({ error: "Escribe un monto y un motivo." }, 400);
   }
   const amount = b.kind === "in" ? b.amount : -b.amount;
-  const r = await c.env.DB.prepare(
-    `INSERT INTO cash_movements (session_id, amount, reason, created_at)
-     SELECT id, ?1, ?2, ?3 FROM cash_summary WHERE closed_at IS NULL AND expected + ?1 >= 0`,
-  )
-    .bind(amount, reason, Date.now())
-    .run();
-  return r.meta.changes ? c.json({ ok: true }, 201) : c.json({ error: "No hay suficiente efectivo o la caja está cerrada." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB.prepare(
+      `INSERT INTO cash_movements (session_id, amount, reason, created_at)
+       SELECT id, ?1, ?2, ?3 FROM cash_summary WHERE closed_at IS NULL AND expected + ?1 >= 0`,
+    ).bind(amount, reason, Date.now()),
+  ]);
+  return accion ? c.json({ ok: true, accion }, 201) : c.json({ error: "No hay suficiente efectivo o la caja está cerrada." }, 409);
 });
 
 /** Guarda lo contado. La diferencia sale de comparar con lo esperado. */
 caja.post("/caja/cerrar", async (c) => {
   const { counted } = await cuerpo(c);
   if (!monto(counted)) return c.json({ error: "Escribe el efectivo contado." }, 400);
-  const r = await c.env.DB.prepare(
-    `UPDATE cash_sessions SET closed_at = ?, counted_amount = ?
-     WHERE closed_at IS NULL AND NOT EXISTS (SELECT 1 FROM orders WHERE status = 'open')`,
-  )
-    .bind(Date.now(), counted)
-    .run();
-  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "Quedan pedidos por cobrar o la caja ya está cerrada." }, 409);
+  const { accion } = await registrar(c.env.DB, [
+    c.env.DB.prepare(
+      `UPDATE cash_sessions SET closed_at = ?, counted_amount = ?
+       WHERE closed_at IS NULL AND NOT EXISTS (SELECT 1 FROM orders WHERE status = 'open')`,
+    ).bind(Date.now(), counted),
+  ]);
+  return accion ? c.json({ ok: true, accion }) : c.json({ error: "Quedan pedidos por cobrar o la caja ya está cerrada." }, 409);
 });
 
 /** Cobro simulado. El total se calcula aquí y un pedido no se cobra dos veces. */
@@ -67,7 +68,7 @@ caja.post("/pedidos/:id/cobro", async (c) => {
   const recibido = method === "cash" ? received : null;
 
   const db = c.env.DB;
-  const [pago] = await db.batch([
+  const { r, accion } = await registrar(db, [
     db
       .prepare(
         `INSERT INTO payments (order_id, session_id, amount, method, received, paid_at)
@@ -79,7 +80,7 @@ caja.post("/pedidos/:id/cobro", async (c) => {
       .prepare("UPDATE orders SET status = 'paid' WHERE id = ?1 AND EXISTS (SELECT 1 FROM payments WHERE order_id = ?1)")
       .bind(id),
   ]);
-  if (pago?.meta.changes) return c.json({ ok: true });
+  if (r[0]?.meta.changes) return c.json({ ok: true, accion });
 
   // No se cobró: buscamos el motivo para poder explicarlo.
   const [pedido, sesion] = await db.batch<{ status: string; pending: number }>([

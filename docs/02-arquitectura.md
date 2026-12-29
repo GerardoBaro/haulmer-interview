@@ -1,12 +1,12 @@
 # Arquitectura
 
-El stack está decidido y la plataforma base está construida: salón, pedidos para llevar, cocina, cobro, turno de caja, ventas, carta y reportes. Encima está la opción elegida: compras a proveedores, recepción e inventario.
+El stack está decidido y la plataforma base está construida: salón, pedidos para llevar, delivery, cocina, cobro, turno de caja, ventas, carta y reportes. Encima está la opción elegida: compras a proveedores, recepción e inventario.
 
 ## Stack
 
 | Capa | Elección |
 | --- | --- |
-| Interfaz | React con React Router |
+| Interfaz | React con React Router, y componentes de shadcn/ui (Base UI y Tailwind) |
 | API | Hono sobre Cloudflare Workers |
 | Base de datos | D1 (SQLite), en local |
 | Herramientas | TypeScript, Bun, Vite y la CLI `cf` |
@@ -24,6 +24,7 @@ El prototipo corre en local con `cf dev`. No requiere deploy.
 ├── presentacion/
 │   └── index.html         # Presentación de la Parte C, en un solo archivo
 ├── app/                   # Interfaz en React
+│   └── components/ui/     # Componentes de shadcn, adaptados a uso táctil
 ├── server/                # API y reglas de negocio
 ├── migrations/            # Esquema y datos de prueba de D1
 ├── tests/                 # Pruebas de la API
@@ -48,7 +49,14 @@ El prototipo corre en local con `cf dev`. No requiere deploy.
 | `openfactura.ts` | Busca la factura. **Simulado**: es la pieza que se reemplaza |
 | `inventario.ts` | Pérdidas, conteos e historial |
 | `sugerencia.ts` | Calcula cuánto pedir y por qué |
+| `prediccion.ts` | Platos e insumos esperados para 7 días, con el desvío de la última semana |
 
 Un pedido pasa por: enviado → con cambios (si el proveedor modifica algo) → confirmado → recibido → cerrado. Se puede cancelar antes de recibirlo.
+
+Cada insumo perecible tiene un plazo de conteo (`check_days`). Al pasarse, Inventario lo advierte.
+
+## Deshacer
+
+Cada acción del personal guarda qué filas cambió, mediante triggers de la base (`migrations/0006_deshacer.sql`). `acciones.ts` las devuelve a su estado anterior durante 2 minutos. Si algo cambió después, responde con un error y no toca nada. La respuesta que el proveedor envía por su enlace no se puede deshacer.
 
 **Límites del prototipo:** no hay login, así que solo el enlace del proveedor está protegido, por ser difícil de adivinar. La factura simulada cobra lo confirmado y sube un precio de Distribuidora Central. Los datos de ejemplo ajustan el conteo inicial para que siempre haya algo que pedir.

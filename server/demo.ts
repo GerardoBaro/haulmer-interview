@@ -1,8 +1,9 @@
 import { DIA, fechaLocal, inicioDelDia } from "./fechas.ts";
 import { leerInventario, sugerir } from "./sugerencia.ts";
 
+type Entrega = { direccion: string; telefono: string; estado: "preparing" | "on_way" | "delivered"; lleva?: "own" | "uber" };
 type Linea = [plato: number, cantidad: number];
-type Pedido = { mesa?: number; cliente?: string; garzon: number; hace: number; platos: Linea[]; pago?: "card" | "cash" };
+type Pedido = { mesa?: number; cliente?: string; entrega?: Entrega; garzon: number; hace: number; platos: Linea[]; pago?: "card" | "cash" };
 
 const HOY: Pedido[] = [
   { mesa: 3, garzon: 1, hace: 190, platos: [[1, 1], [4, 2], [8, 2], [12, 3]], pago: "card" },
@@ -12,10 +13,32 @@ const HOY: Pedido[] = [
   { mesa: 8, garzon: 3, hace: 130, platos: [[1, 3], [14, 2], [9, 2], [8, 4], [11, 6]], pago: "card" },
   { mesa: 4, garzon: 2, hace: 95, platos: [[3, 2], [5, 2], [10, 2]], pago: "cash" },
   { mesa: 11, garzon: 3, hace: 80, platos: [[13, 1], [15, 1], [17, 1], [18, 2]], pago: "card" },
+  {
+    cliente: "Josefa",
+    garzon: 5,
+    hace: 70,
+    platos: [[5, 1], [8, 1], [2, 1]],
+    pago: "card",
+    entrega: { direccion: "Av. Irarrázaval 2890, depto. 504", telefono: "+56 9 0000 0101", estado: "on_way", lleva: "uber" },
+  },
+  {
+    cliente: "Tomás",
+    garzon: 5,
+    hace: 38,
+    platos: [[7, 2], [8, 2], [12, 2]],
+    entrega: { direccion: "Los Jazmines 145", telefono: "+56 9 0000 0102", estado: "preparing" },
+  },
   { mesa: 2, garzon: 1, hace: 42, platos: [[1, 1], [4, 1], [8, 1]] },
   { mesa: 9, garzon: 2, hace: 28, platos: [[16, 1], [6, 1], [10, 2], [11, 2]] },
   { mesa: 5, garzon: 3, hace: 17, platos: [[2, 1], [7, 2], [8, 2]] },
   { cliente: "Rodrigo", garzon: 5, hace: 6, platos: [[4, 1], [8, 1], [1, 1]] },
+  {
+    cliente: "Ignacia",
+    garzon: 5,
+    hace: 9,
+    platos: [[6, 1], [9, 1], [1, 1]],
+    entrega: { direccion: "Dr. Johow 760, casa B", telefono: "+56 9 0000 0103", estado: "preparing" },
+  },
   { mesa: 7, garzon: 1, hace: 3, platos: [[14, 1], [9, 2], [8, 2], [18, 4]] },
 ];
 type CompraDemo = {
@@ -43,6 +66,15 @@ const PERDIDAS: [insumo: number, cantidad: number, motivo: string, haceDias: num
 /** Envases que la demo debe sugerir. Los demás insumos quedan cubiertos. */
 const POR_PEDIR: Record<number, number> = { 1: 10, 2: 1, 6: 3, 7: 3, 8: 1, 11: 2 };
 
+/** Último conteo de cada insumo: hace cuántos días y qué diferencia encontró. Lechuga y camarón quedan atrasados. */
+const CONTEOS: [insumo: number, haceDias: number, diferencia: number][] = [
+  [1, 1, -150], [2, 9, 0], [3, 9, 0], [4, 9, -200], [5, 2, 0], [6, 5, -100], [7, 2, 0], [8, 4, 0], [9, 4, -80],
+  [10, 1, 0], [11, 1, -120], [12, 1, 0], [13, 4, 0], [14, 1, 0], [15, 9, 0], [16, 9, -1], [17, 9, 0], [18, 9, 0],
+];
+
+const DIAS_HISTORIA = 28;
+/** Pedidos por día, de domingo a sábado. El fin de semana vende más. */
+const POR_DIA = [21, 11, 12, 13, 15, 21, 24];
 const LISTOS_DESDE = 20;
 const FONDO = 50_000;
 
@@ -55,7 +87,23 @@ function azar() {
   };
 }
 
-/** Borra la actividad y carga seis días de ventas y compras, y un servicio en curso. No toca carta, recetas ni proveedores. */
+let cargando: Promise<unknown> | undefined;
+
+/** Carga los datos de ejemplo si la base está vacía. Nunca borra lo que ya existe. */
+export async function cargarSiFalta(db: D1Database): Promise<number | null> {
+  const leer = async () => {
+    const { results } = await db.prepare("SELECT (SELECT loaded_at FROM demo) AS loaded_at, EXISTS (SELECT 1 FROM orders) AS used").all<{ loaded_at: number | null; used: 0 | 1 }>();
+    return results[0]!;
+  };
+  const estado = await leer();
+  if (estado.loaded_at || estado.used) return estado.loaded_at;
+  // Dos pantallas que abren a la vez comparten la misma carga.
+  cargando ??= reiniciarDemo(db).finally(() => (cargando = undefined));
+  await cargando;
+  return (await leer()).loaded_at;
+}
+
+/** Borra la actividad y carga cuatro semanas de ventas y compras, y un servicio en curso. No toca carta, recetas ni proveedores. */
 export async function reiniciarDemo(db: D1Database) {
   const ahora = Date.now();
   const hoy = inicioDelDia(ahora);
@@ -69,26 +117,32 @@ export async function reiniciarDemo(db: D1Database) {
     // Se estima con los platos de fondo (ids 4 a 7 y 14 a 17).
     const fondos = p.platos.reduce((s, [d, c]) => s + ((d >= 4 && d <= 7) || (d >= 14 && d <= 17) ? c : 0), 0);
     const personas = p.mesa ? Math.max(1, fondos) : 1;
-    orders.push({ id, mesa: p.mesa ?? null, cliente: p.cliente ?? "", garzon: p.garzon, personas, estado: p.pago ? "paid" : "open", abierto });
+    orders.push({
+      id, mesa: p.mesa ?? null, cliente: p.cliente ?? "", garzon: p.garzon, personas, estado: p.pago ? "paid" : "open", abierto,
+      ...(p.entrega && { ...p.entrega, entrega: p.entrega.estado, estado: p.pago ? "paid" : "open" }),
+      sale: p.entrega?.lleva ? abierto + 30 * 60_000 : null,
+      llega: p.entrega?.estado === "delivered" ? abierto + 50 * 60_000 : null,
+    });
     for (const [plato, cantidad] of p.platos) items.push({ id, plato, cantidad, estado: listo ? "ready" : "pending", abierto });
     if (p.pago) pagos.push({ id, sesion, metodo: p.pago, pagado });
   };
 
   const n = azar();
-  for (let d = 6; d >= 1; d--) {
+  for (let d = DIAS_HISTORIA; d >= 1; d--) {
     const inicio = inicioDelDia(ahora - d * DIA);
-    const sesion = 7 - d;
+    const sesion = DIAS_HISTORIA + 1 - d;
     const hora = (h: number) => inicio + h * 3_600_000;
     cajas.push({ id: sesion, abre: hora(12), cierra: hora(23), diferencia: d === 3 ? -2000 : 0 });
-    const cantidad = 14 + n(9);
+    const cantidad = POR_DIA[new Date(fechaLocal(inicio + DIA / 2)).getUTCDay()]! + n(4);
     for (let i = 0; i < cantidad; i++) {
       const abierto = hora(i % 2 ? 13 : 19) + n(150) * 60_000;
       const personas = 1 + n(4);
       const platos: Linea[] = [[4 + n(4), personas], [8 + n(3), personas], [11 + n(2), personas]];
       if (n(2)) platos.push([1 + n(3), 1]);
       const llevar = n(5) === 0;
+      const entrega: Entrega = { direccion: "Dirección de ejemplo", telefono: "+56 9 0000 0100", estado: "delivered", lleva: "own" };
       agregar(
-        { ...(llevar ? { cliente: "Cliente" } : { mesa: 1 + n(12) }), garzon: llevar ? 5 : 1 + n(3), platos, pago: n(4) ? "card" : "cash" },
+        { ...(llevar ? { cliente: "Cliente", ...(i % 2 && { entrega }) } : { mesa: 1 + n(12) }), garzon: llevar ? 5 : 1 + n(3), platos, pago: n(4) ? "card" : "cash" },
         sesion,
         abierto,
         abierto + 50 * 60_000,
@@ -97,13 +151,16 @@ export async function reiniciarDemo(db: D1Database) {
     }
   }
   // Si es de madrugada, los pedidos quedan igualmente dentro del día de hoy.
-  cajas.push({ id: 7, abre: Math.max(hoy, ahora - 240 * 60_000), cierra: null, diferencia: null });
+  const actual = DIAS_HISTORIA + 1;
+  cajas.push({ id: actual, abre: Math.max(hoy, ahora - 240 * 60_000), cierra: null, diferencia: null });
   for (const p of HOY) {
     const abierto = Math.max(hoy, ahora - p.hace * 60_000);
-    agregar(p, 7, abierto, Math.min(ahora, abierto + 45 * 60_000), p.hace > LISTOS_DESDE);
+    agregar(p, actual, abierto, Math.min(ahora, abierto + 45 * 60_000), p.hace > LISTOS_DESDE);
   }
 
   await db.batch([
+    db.prepare("DELETE FROM action_log"),
+    db.prepare("DELETE FROM actions"),
     db.prepare("DELETE FROM stock_movements"),
     db.prepare("DELETE FROM purchase_items"),
     db.prepare("DELETE FROM purchases"),
@@ -114,8 +171,10 @@ export async function reiniciarDemo(db: D1Database) {
     db.prepare("DELETE FROM orders"),
     db
       .prepare(
-        `INSERT INTO orders (id, table_id, customer, guests, waiter_id, status, opened_at)
-         SELECT value ->> 'id', value ->> 'mesa', value ->> 'cliente', value ->> 'personas', value ->> 'garzon', value ->> 'estado', value ->> 'abierto'
+        `INSERT INTO orders (id, table_id, customer, guests, waiter_id, status, opened_at,
+           address, phone, delivery_status, courier, dispatched_at, delivered_at)
+         SELECT value ->> 'id', value ->> 'mesa', value ->> 'cliente', value ->> 'personas', value ->> 'garzon', value ->> 'estado', value ->> 'abierto',
+           value ->> 'direccion', COALESCE(value ->> 'telefono', ''), value ->> 'entrega', value ->> 'lleva', value ->> 'sale', value ->> 'llega'
          FROM json_each(?)`,
       )
       .bind(JSON.stringify(orders)),
@@ -142,9 +201,9 @@ export async function reiniciarDemo(db: D1Database) {
       .bind(JSON.stringify(pagos)),
     db
       .prepare(
-        `INSERT INTO cash_movements (session_id, amount, reason, created_at) VALUES (7, -12000, 'Compra de hielo y servilletas', ?)`,
+        `INSERT INTO cash_movements (session_id, amount, reason, created_at) VALUES (?, -12000, 'Compra de hielo y servilletas', ?)`,
       )
-      .bind(Math.max(hoy, ahora - 120 * 60_000)),
+      .bind(actual, Math.max(hoy, ahora - 120 * 60_000)),
     db
       .prepare(
         `UPDATE cash_sessions SET counted_amount = (SELECT expected FROM cash_summary c WHERE c.id = cash_sessions.id)
@@ -222,6 +281,12 @@ async function cargarCompras(db: D1Database, ahora: number) {
          FROM json_each(?) j JOIN supplies s ON s.id = j.value ->> 0`,
       )
       .bind(ahora, JSON.stringify(PERDIDAS)),
+    db
+      .prepare(
+        `INSERT INTO stock_movements (supply_id, kind, qty, reason, created_at)
+         SELECT value ->> 'id', 'count', value ->> 'qty', 'Conteo', value ->> 'fecha' FROM json_each(?)`,
+      )
+      .bind(JSON.stringify(CONTEOS.map(([id, hace, qty]) => ({ id, qty, fecha: dia(-hace) })))),
   ]);
 
   // El conteo inicial se elige para que la sugerencia de hoy sea la de POR_PEDIR, sin importar la fecha de la demo.
@@ -232,11 +297,13 @@ async function cargarCompras(db: D1Database, ahora: number) {
     const final = s.expected + i.reserve - i.incoming - ((POR_PEDIR[i.id] ?? 0) - 0.5) * i.pack_size;
     return { id: i.id, qty: Math.round(Math.max(0, final) - i.stock) };
   });
-  await db
-    .prepare(
+  await db.batch([
+    db.prepare(
       `INSERT INTO stock_movements (supply_id, kind, qty, reason, created_at)
        SELECT value ->> 'id', 'count', value ->> 'qty', 'Conteo inicial', ? FROM json_each(?)`,
     )
-    .bind(dia(-6), JSON.stringify(conteos))
-    .run();
+    .bind(dia(-DIAS_HISTORIA) - DIA / 4, JSON.stringify(conteos)),
+    // Al final: si algo falla antes, la próxima visita lo intenta de nuevo.
+    db.prepare("INSERT INTO demo (id, loaded_at) VALUES (1, ?) ON CONFLICT DO UPDATE SET loaded_at = excluded.loaded_at").bind(ahora),
+  ]);
 }
