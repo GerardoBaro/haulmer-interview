@@ -82,3 +82,17 @@ Modelo general, armado con las fuentes de esta página y conocimiento común del
 3. ¿Cuándo fue la última vez que faltó algo o te cobraron de más?
 4. ¿Qué parte de tus pedidos viene por apps, teléfono y WhatsApp?
 5. ¿En qué idioma trabajan el dueño, la cocina y los garzones?
+
+## 8. Inventario y compras: qué dice la evidencia
+
+Buscado el 28 de diciembre de 2026. De los estudios leímos el resumen, no el texto completo. Ninguno trata de restaurantes chinos en Chile.
+
+| Hallazgo | Límite | Confianza |
+| --- | --- | --- |
+| 114 restaurantes de 12 países redujeron 26% el desperdicio de cocina en un año, en promedio, y ahorraron US$7 por cada US$1 invertido ([Champions 12.3, 2019](https://champions123.org/publication/business-case-reducing-food-loss-and-waste-restaurants)) | Lo publica una coalición que promueve el tema. Los más chicos vendían US$400.000 al año | 🟡 |
+| Unir predicción de demanda e inventario puede reducir el desperdicio hasta 74,7% en ocho restaurantes de IKEA en Bélgica ([Sagaert y otros, 2026](https://doi.org/10.1287/inte.2025.0307)) | Es un máximo, en una cadena con mucho volumen y platos estandarizados | 🟡 |
+| En 10 cafés pequeños, la falta de conexión entre recetas e inventario causaba diferencias de stock. Un sistema que los une leyó bien 91% de 100 documentos ([Lee y otros, 2026](https://doi.org/10.9717/kmms.2026.29.8.1249)) | Se probó unas 8 semanas en un solo café; los autores lo llaman exploratorio | 🟡 |
+| Cargar unos 150 insumos y 50 recetas tomaría unos 400 minutos. Recomiendan partir por lo más vendido ([Dewa Ruci y otros, 2026](https://doi.org/10.17977/um068.v6.i12.2026.5)) | Es una estimación para un café, no una medición | 🟡 |
+| Fudo y Toteat incluyen inventario y recetas desde su plan Avanzado ([Toteat, septiembre de 2026](https://toteat.com/comparacion/toteat-vs-fudo)) | Comparación publicada por Toteat | 🟡 |
+
+**Lectura:** conectar ventas, recetas e inventario tiene respaldo, pero no hay una cifra que podamos prometer a un restaurante chico. El costo real está en cargar y mantener los datos.

@@ -37,94 +37,165 @@ A tener en cuenta en la opción 2: el empleador no puede distribuir las propinas
 
 ## 2. Cásate, pololea o mátala
 
-- **Cásate: 5, pedidos a proveedores.** Le da al dueño control sobre lo que compra: qué pedir, qué llegó y si se lo cobraron bien. El sitio de CoWorker no ofrece nada de esto, y se apoya en Openfactura, que ya es de Haulmer.
-- **Pololea: 2, garzón con máquina propia.** El sitio de CoWorker ya anuncia pedir y cobrar en la mesa con TUU. Lo que falta es repartir las propinas, y la ley no deja que lo haga el empleador ([detalle](01-ecosistema-haulmer.md#propinas)). La haríamos si se cumplen dos condiciones: que los restaurantes ya cobren en la mesa de forma habitual, y que los garzones tengan un acuerdo de reparto que CoWorker solo ejecute, con revisión legal.
+- **Cásate: 5, pedidos a proveedores.** La entendemos como **gestión de la operación**: conecta ventas, recetas, inventario, compras y facturas, para que el dueño sepa qué pedir, qué llegó y cuánto gana con cada plato. El sitio de CoWorker no ofrece nada de esto, y se apoya en Openfactura, que ya es de Haulmer.
+- **Pololea: 2, garzón con máquina propia.** El sitio de CoWorker ya anuncia pedir y cobrar en la mesa con TUU. Lo que falta es repartir las propinas, y ahí hay un límite legal (abajo). La haríamos si los restaurantes ya cobran en la mesa de forma habitual y los garzones tienen un acuerdo de reparto.
 - **Mata: 3, turnos del personal.** Comparte el puntaje más bajo (8), es genérica y no abre camino a funciones más profundas. Además, un sistema de asistencia requiere autorización de la Dirección del Trabajo.
+
+**El matiz legal de las propinas.** Repartir propinas no es ilegal; lo que la ley impide es que el **empleador** decida el reparto ([artículo 64 y ORD. 1139](01-ecosistema-haulmer.md#propinas)).
+
+| CoWorker podría | CoWorker no debería |
+| --- | --- |
+| Registrar la propina de cada pago y de cada garzón | Dejar que el dueño fije o cambie los porcentajes |
+| Calcular el reparto que acordaron los trabajadores | Aplicar un reparto por defecto sin ese acuerdo |
+| Avisar el plazo de 7 días hábiles para entregar las pagadas con tarjeta | Descontar de la propina comisiones u otros costos |
+
+Es nuestra lectura de la norma, no una opinión legal. Por eso la 2 no se descarta: se posterga hasta tener el acuerdo y una revisión legal.
 
 **Por qué no casarse con la de mayor puntaje.** La 2 suma 16 y la 5 suma 14. Pusimos los puntajes antes de revisar el [sitio de CoWorker](01-ecosistema-haulmer.md#lo-que-anuncia-su-sitio). Casi todo el valor de la 2 viene de cobrar en la mesa, y eso ya está anunciado. No sabemos cuántos restaurantes lo usan: si todavía no funciona, la 2 vuelve a ser la mejor candidata.
 
-**Lo que aceptamos perder.** La 5 no aumenta las ventas de forma directa ni genera cobros por TUU. Su valor está en gastar mejor y en dar razones para quedarse.
+**Lo que aceptamos perder.** La 5 no aumenta las ventas de forma directa ni genera cobros por TUU. Su valor está en gastar mejor, conocer el margen real y dar razones para quedarse.
 
 ## 3. La opción elegida
 
-**La idea en una frase:** CoWorker sabe qué se vendió, ayuda a decidir qué comprar y avisa si la factura no coincide con lo pedido o lo recibido.
+**La idea en una frase:** CoWorker conecta lo que se vende con lo que se compra, y con eso ayuda a decidir qué pedir, a quién y cuánto se gana con cada plato.
 
 No es otro canal para escribirle al proveedor. Si solo enviara mensajes, WhatsApp ya bastaría.
 
+### Qué se puede hacer con cada dato
+
+El valor crece a medida que se conectan las partes. Cada restaurante parte con lo que tiene:
+
+| Si el restaurante | CoWorker sabe | Y puede |
+| --- | --- | --- |
+| Recibe facturas en Openfactura | Qué compró, a quién y a qué precio | Avisar alzas de precio y cobros que no calzan |
+| Cobra con TUU | Cuánto vende y a qué hora | Comparar el gasto en compras con la venta |
+| Toma sus pedidos en CoWorker | Qué platos vende cada día | Estimar la demanda por plato |
+| Carga sus recetas | Qué insumos usa cada plato | Descontar inventario, calcular el margen y predecir qué comprar |
+| Cuenta su inventario | Qué queda de verdad | Detectar pérdidas y ajustar la predicción |
+
+Las recetas son la pieza que une todo: sin ellas, ventas y compras son dos listas separadas.
+
+**Lo que el dueño podrá medir:**
+
+- **Costo de insumos sobre la venta:** cuánto de cada $100 vendidos se va en comida.
+- **Margen por plato**, con el último precio pagado.
+- **Consumo esperado contra consumo real:** la diferencia es merma, porciones más grandes, errores o pérdidas.
+- **Días de inventario:** para cuánto alcanza lo que queda.
+- **Cumplimiento por proveedor:** entregas completas y cambios de precio.
+
 ### Cómo suma restaurantes
 
-- **Un motivo nuevo para probarlo:** "te avisamos si te cobraron de más" es concreto y fácil de mostrar en una demo.
-- **Una entrada sin cambiar de caja:** revisar facturas no necesita las ventas, así que puede usarse junto al sistema actual. La sugerencia de compra llega cuando el restaurante vende con CoWorker.
-- **Un motivo para quedarse:** el historial de precios y proveedores vale más cada mes.
+- **Cierra una brecha visible.** En la propia tabla comparativa de CoWorker, Garzoon aparece con "platos y recetas" y CoWorker no. Fudo y Toteat ofrecen inventario y recetas desde su plan Avanzado ([detalle](04-mercado-restaurantes.md#8-inventario-y-compras-qué-dice-la-evidencia)).
+- **Mejora la oferta actual.** CoWorker es gratis con el uso de TUU. Incluir gestión de inventario y compras le daría a un restaurante chico algo que otros cobran en planes superiores.
+- **Se puede probar sin cambiar de caja.** Revisar facturas no necesita las ventas. Sirve para entrar junto al sistema actual, y conectar el resto es la razón para cambiarse.
+- **Da motivos para quedarse.** Las recetas, los precios y el historial valen más cada mes.
 
-No tenemos evidencia de que esto atraiga o retenga restaurantes. Es lo que el piloto debe probar.
+No tenemos evidencia directa de que esto atraiga o retenga restaurantes. Es lo que el piloto debe probar.
 
-### Conexión con Haulmer
+### Conexión con Haulmer: integración vertical
 
-Haulmer ya participa en el cobro (TUU), los documentos (Openfactura) y el dinero (AndCo.). A CoWorker le falta el lado de las compras. Con él, el ciclo queda dentro del mismo grupo:
+**Qué queremos decir.** En sentido estricto, integración vertical es que una empresa controle etapas sucesivas de una cadena. Aquí la cadena es la **operación del restaurante**, desde que compra insumos hasta que recibe y usa el dinero de la venta. Haulmer ya tiene productos en varias etapas. CoWorker los uniría. Los proveedores siguen siendo externos.
 
-| Paso | Producto | Cuándo |
-| --- | --- | --- |
-| Se vende y se cobra | CoWorker y TUU | Hoy, según su sitio |
-| Se decide qué comprar y se recibe | CoWorker | Primera versión |
-| Llega la factura y se compara | Openfactura | Primera versión |
-| Se paga al proveedor | AndCo. | Después |
+| Etapa | Producto | Qué le entrega a las demás | Estado |
+| --- | --- | --- | --- |
+| Vender | CoWorker | Platos vendidos, que determinan el consumo de insumos | Existe |
+| Cobrar | TUU | Pagos asociados a cada pedido | Existe, según el sitio de CoWorker |
+| Recibir el dinero | AndCo. | Saldo disponible al momento de la venta | Existe; la conexión con CoWorker es propuesta |
+| Decidir la compra | CoWorker | Pedido basado en ventas, recetas e inventario | **Primera versión** |
+| Recibir y controlar | CoWorker y Openfactura | Factura comparada con el pedido y lo recibido | **Primera versión** |
+| Pagar al proveedor | AndCo. | Factura aprobada, lista para pagar | Después. AndCo. ya permite [transferir a proveedores](https://www.tuu.cl/andco) |
+| Financiar | TUU Adelanto | Una compra prevista, comparada con la venta esperada | Exploratorio, solo con permiso del restaurante |
 
-Es una forma de **integración vertical** entre productos de Haulmer: cada paso usa la información del anterior. Como CoWorker es gratis con el uso de TUU, esta función no se cobra aparte. Rinde si trae o retiene restaurantes que cobran con TUU, y si suma clientes a Openfactura y AndCo.
+**Por qué juntos valen más que por separado:**
+
+- **TUU** sabe cuánto entró, pero no qué costó producirlo.
+- **Openfactura** sabe qué se compró, pero no si hacía falta ni si llegó.
+- **AndCo.** sabe que salió un pago, pero no si la factura era correcta.
+- **CoWorker** puede unir los tres, porque es donde ocurre la operación.
+
+**Qué gana Haulmer:** no cobraríamos la función aparte. El beneficio vendría de más restaurantes cobrando con TUU, más empresas recibiendo en Openfactura y más dinero que se queda en AndCo. en vez de salir a otro banco. Encaja con el "CFO digital" que [menciona San Feng](01-ecosistema-haulmer.md#andco-es-la-pieza-estratégica).
+
+**Qué cuidar:**
+
+- **Permisos:** el restaurante autoriza qué datos se comparten entre productos y para qué. Ver sus compras no autoriza a ofrecerle un crédito.
+- **Dependencia:** debe poder exportar sus datos y pagar desde cualquier banco. Si se queda, que sea porque le sirve.
+- **Justo:** ya sincroniza compras con inventario [dentro de las máquinas TUU](01-ecosistema-haulmer.md#6-competencia). La idea no es nueva en el grupo. La diferencia sería el foco en restaurantes chinos y que viene incluida en CoWorker.
 
 ### Primera versión
 
-1. **Sugerir:** a partir de las ventas y de lo que queda, propone cuánto pedir de 5 a 10 insumos clave.
-2. **Pedir:** el dueño ajusta las cantidades y envía el pedido por WhatsApp. El proveedor no instala nada.
-3. **Recibir:** cocina anota lo que llegó.
-4. **Comparar:** cruza pedido, recepción y factura, y avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El dueño decide qué hacer. El SII da 8 días corridos para reclamar.
+Incluye el ciclo completo con **inventario de todos los insumos**:
+
+1. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
+2. **Inventario:** baja con cada venta y sube con cada recepción. Permite registrar mermas y corregir con un conteo. Cada cambio queda en un historial.
+3. **Sugerencia de compra:** calcula cuánto pedir a cada proveedor y muestra el porqué.
+4. **Pedido:** el dueño lo ajusta y lo envía por WhatsApp. El proveedor no instala nada.
+5. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto.
+6. **Factura:** se compara con el pedido y la recepción. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
+7. **Panel:** los indicadores de arriba.
+
+**Cómo se calcula la sugerencia:** consumo esperado hasta la próxima entrega + reserva − lo que queda − lo que ya viene en camino.
+
+Ejemplo inventado: el arroz se consume a 6 kg por día y la próxima entrega es en 3 días. Con una reserva de 4 kg y 10 kg en bodega, se sugiere pedir 18 + 4 − 10 = **12 kg**.
+
+Partimos con el promedio de ventas por día de la semana. Es fácil de explicar y sirve de base para saber si un modelo más complejo de verdad mejora algo.
 
 **Queda fuera:**
 
 | Qué | Por qué |
 | --- | --- |
-| Inventario completo, recetas y mermas | Exige cargar demasiados datos antes de ver un beneficio |
+| Lotes, vencimientos y varias bodegas | Suman trabajo diario; el inventario es útil sin ellos |
+| Preparaciones intermedias, como salsas o caldos | En la primera versión se cargan como insumos dentro de cada plato |
+| Envío automático de pedidos | Primero la sugerencia debe ganarse la confianza del dueño |
 | Portal o registro de proveedores | No hace falta para empezar |
-| Pagar al proveedor | Es el paso siguiente, con AndCo. |
-| Reclamar facturas de forma automática | Tiene efectos legales, así que lo decide una persona |
-| Revisar compras sin factura | No hay documento con qué comparar |
+| Pago con AndCo. y financiamiento | Son los pasos siguientes de la integración |
+| Reclamo automático de facturas | Tiene efectos legales, así que lo decide una persona |
+
+En el prototipo, Openfactura y WhatsApp se simulan.
 
 ### Métricas
 
-Las metas son hipótesis para un piloto de 8 semanas con 10 restaurantes.
+Son metas propuestas, no datos del rubro. Piloto de 8 semanas con 10 restaurantes.
 
-1. **Uso:** al menos 6 de 10 siguen pidiendo o recibiendo con CoWorker cada semana al terminar.
-2. **Valor:** pesos en diferencias detectadas y resueltas por restaurante al mes. Meta: que al menos la mitad encuentre una diferencia real.
-3. **Crecimiento:** restaurantes nuevos que mencionan las compras como motivo para probar CoWorker, y cuántos siguen activos a los 90 días frente a los que no usan la función.
+| Métrica | Qué prueba | Meta |
+| --- | --- | --- |
+| **Uso:** restaurantes que cada semana hacen un pedido y un conteo | Que el trabajo de mantenerlo vale la pena | 6 de 10 en la semana 8 |
+| **Valor:** diferencia entre consumo esperado y real, en pesos | Que hay más control, no solo más datos | Baja 20% entre las semanas 2 y 8 |
+| **Crecimiento:** restaurantes que llegan por esta función y siguen activos a los 90 días | Que ayuda a crecer a CoWorker | Al menos 3 de cada 10 nuevos la mencionan como motivo |
+
+Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corrige casi todas, la predicción no sirve. La merma se mide desde la semana 2 porque la primera se usa para cargar datos y hacer el conteo inicial.
 
 ### Riesgos
 
-| Riesgo | Qué haríamos |
-| --- | --- |
-| La sugerencia se equivoca y el dueño deja de confiar | Partir con pocos insumos, mostrar el cálculo y dejar siempre la decisión al dueño. La comparación de facturas sirve aunque la sugerencia falle |
-| Muchas compras son informales, sin factura | Empezar con restaurantes que ya tienen proveedores estables y formales |
-| La factura no trae el detalle, o el restaurante no recibe en Openfactura | Probar la API con facturas reales antes de construir. Es el supuesto técnico más importante |
-| Cocina no anota lo recibido en horas de trabajo | Partir de lo pedido y corregir solo lo distinto |
+| Riesgo | Por qué importa | Qué haríamos |
+| --- | --- | --- |
+| **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Cargar las recetas junto con la carta, partiendo de plantillas y de los platos más vendidos |
+| **El inventario se desajusta** | Si no se anotan mermas o porciones distintas, la sugerencia falla y se pierde la confianza | Conteos cortos y rotativos de los insumos más caros; mostrar cuándo fue el último conteo |
+| **Compras sin factura** | Las ferias y mercados no entran por Openfactura | Registro manual rápido; empezar con restaurantes de proveedores estables y formales |
+| **La factura no trae el detalle** | Sin él no se puede comparar por producto | Probar la API con facturas reales **antes** de construir. Es el supuesto técnico más importante |
+| **El dueño lo siente como vigilancia o trabajo extra** | Afecta a cocina, que es quien registra | Pedir solo excepciones y mostrar a cocina qué falta, no solo quién se equivocó |
 
 ### Escalabilidad
 
-**Sí en lo técnico:** los proveedores no se registran y cada restaurante usa el mismo flujo.
+**El software escala.** Los proveedores no se registran, cada restaurante sigue el mismo flujo y el cálculo es liviano. Las facturas se procesan en segundo plano, sin frenar la caja.
 
-**No en la puesta en marcha:** alguien debe cargar los insumos y asociar cada nombre de la factura con uno de ellos. Lo haríamos escalable así:
+**La puesta en marcha no escala tal como está.** Con los 400 minutos del ejemplo, 100 restaurantes serían unas 670 horas de carga. Habría que bajarlo así:
 
-- **Diccionario por proveedor:** cuando un restaurante asocia un producto, la asociación sirve para los demás clientes de ese proveedor. Se comparten nombres, nunca precios.
-- **Plantillas por plato:** muchos restaurantes venden platos parecidos, así que parten de cantidades típicas y solo las corrigen.
-- **Carga inicial:** CoWorker ya carga la carta al instalar; los insumos clave se suman en ese momento.
+1. **Plantillas por plato.** Muchos restaurantes chinos en Chile venden platos parecidos, como arroz chaufán o carne mongoliana. Se parte de una receta típica y se corrige.
+2. **Insumos desde las facturas.** El detalle de las primeras facturas crea la lista de insumos y precios, en vez de escribirla a mano.
+3. **Diccionario por proveedor.** Cuando un restaurante asocia "ARROZ G1 25KG" con su insumo arroz, se sugiere lo mismo a los demás clientes de ese proveedor. Se comparten nombres, nunca precios ni volúmenes.
+4. **Carga gradual.** Primero los platos más vendidos. Lo que no tiene receta se marca como pendiente y no altera los cálculos.
+
+**Señal de que escala:** que las horas de instalación por restaurante bajen con cada grupo nuevo. Para crecer a Perú o México habría que reemplazar la conexión tributaria; el resto del flujo se mantiene.
 
 ## Supuestos
 
 Sin confirmar con restaurantes ni con Haulmer:
 
 1. Lo que anuncia el sitio de CoWorker está disponible para sus clientes.
-2. Los restaurantes del piloto tienen proveedores estables que facturan.
-3. Esos proveedores aceptan pedidos por WhatsApp.
-4. El restaurante puede recibir sus facturas en Openfactura, con el detalle de productos.
-5. De 5 a 10 insumos concentran una parte importante del gasto.
-6. Los errores de cobro o de entrega son frecuentes y suficientes para que revisarlos valga la pena.
+2. Los restaurantes del piloto tienen proveedores estables que facturan y aceptan pedidos por WhatsApp.
+3. El restaurante puede recibir sus facturas en Openfactura, con el detalle de productos.
+4. Los restaurantes chinos comparten suficientes platos e insumos para que las plantillas sirvan.
+5. Alguien del equipo puede dedicar unos minutos por semana a contar inventario.
+6. Las mermas, alzas y errores de cobro suman lo suficiente para que controlarlos valga la pena.
 
-**Qué nos haría cambiar de opinión:** que cobrar en la mesa todavía no funcione en CoWorker (volveríamos a la 2), o que la mayoría de las compras no tenga factura.
+**Qué nos haría cambiar de opinión:** que cobrar en la mesa todavía no funcione en CoWorker (volveríamos a la 2), que la mayoría de las compras no tenga factura, o que los restaurantes del piloto dejen de contar inventario antes de la semana 8.

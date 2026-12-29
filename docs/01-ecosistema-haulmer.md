@@ -173,7 +173,7 @@ El [artículo 64 del Código del Trabajo][art64] establece que el empleador:
 - no puede disponer de las propinas, descontarlas **ni distribuirlas**;
 - debe entregar las pagadas con tarjeta en un máximo de 7 días hábiles.
 
-La Dirección del Trabajo lo reiteró en 2023: la facultad es exclusiva de los garzones o trabajadores con funciones similares ([ORD. 1139][ord1139]). Un reparto automático debería ejecutar un acuerdo de los trabajadores, no una regla del dueño. Un producto real requiere revisión legal.
+La Dirección del Trabajo lo reiteró en 2023: la facultad es exclusiva de los garzones o trabajadores con funciones similares ([ORD. 1139][ord1139]). Un reparto automático debería ejecutar un acuerdo de los trabajadores, no una regla del dueño. Es decir, el reparto no es ilegal: lo que importa es quién lo decide. Un producto real requiere revisión legal.
 
 ### Pago online de TUU
 
