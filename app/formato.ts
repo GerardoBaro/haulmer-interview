@@ -16,3 +16,25 @@ export const leerMonto = (s: string) => {
   return d ? Number(d) : null;
 };
 export const metodo = { card: "Tarjeta", cash: "Efectivo" } as const;
+
+const calendario = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" });
+const DIA = 86_400_000;
+/** Fecha AAAA-MM-DD en Chile, sumando días a hoy. */
+export const fechaEn = (dias: number) => calendario.format(Date.now() + dias * DIA);
+/** Muestra una fecha AAAA-MM-DD. El mediodía UTC cae en el mismo día en Chile. */
+export const verFecha = (f: string) => aFecha(Date.parse(`${f}T12:00:00Z`));
+export const sumarDias = (ms: number, dias: number) => ms + dias * DIA;
+
+const numero = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 });
+const GRANDE = { g: "kg", ml: "L", un: "un" } as const;
+export const factor = (u: "g" | "ml" | "un") => (u === "un" ? 1 : 1000);
+export const unidadGrande = (u: "g" | "ml" | "un") => GRANDE[u];
+/** 1500 g se muestra como "1,5 kg". */
+export const medida = (n: number, u: "g" | "ml" | "un") => `${numero.format(n / factor(u))} ${GRANDE[u]}`;
+/** "10 kg" o "2 × saco de 25 kg". */
+export const envases = (n: number, pack: string) => (pack === "kg" ? `${n} kg` : `${n} × ${pack}`);
+/** Lee "1,5" como 1.5. Vacío o inválido da null. */
+export const leerDecimal = (s: string) => {
+  const t = s.trim().replace(",", ".");
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+};

@@ -2,7 +2,7 @@
 
 Análisis y prototipo para el caso de Software Engineer en CoWorker (Haulmer).
 
-**Estado:** investigación, elección y plataforma base listas. Nos casamos con la opción 5, pedidos a proveedores. Faltan construir esa función y el análisis final.
+**Estado:** investigación, elección y prototipo listos. Nos casamos con la opción 5, pedidos a proveedores. Faltan el análisis final y la presentación.
 
 ## Documentos
 
@@ -24,6 +24,15 @@ bun run dev
 
 Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, en el menú. Todo corre en local, sin cuentas ni claves.
 
+### Recorrido principal
+
+1. Como **Sra. Chen**, entra a **Compras**, abre Distribuidora Central, sube el arroz a 2 sacos y envía el pedido.
+2. Abre el enlace del aviso: es la página del **proveedor**. Confirma el pedido.
+3. Como **Sr. Liang**, entra a **Recepción**: del pollo llegan 8 kg bien y 2 en mal estado.
+4. Como **Sra. Chen**, abre el pedido y busca la factura. CoWorker muestra **$11.400** cobrados de más y prepara el reclamo.
+
+La factura de Openfactura y el envío por WhatsApp son simulados. La página del proveedor funciona de verdad.
+
 `bun test` prueba la API y `bun run typecheck` revisa los tipos.
 
 ## Actores incluidos
@@ -31,13 +40,12 @@ Abre la dirección que muestra la terminal y usa **Cargar datos de ejemplo**, en
 | Actor | Qué hace |
 | --- | --- |
 | Garzón | Ve el salón, abre mesas o pedidos para llevar, envía comandas, anula platos pendientes y cambia de mesa |
-| Cocina | Ve las comandas por orden de llegada, marca lo que está listo y avisa qué platos se agotaron |
+| Cocina | Ve las comandas por orden de llegada, marca lo que está listo y avisa qué platos se agotaron. Recibe la mercadería, registra pérdidas y cuenta el inventario |
 | Caja | Abre y cierra la caja, registra ingresos y retiros, cobra con tarjeta o efectivo (simulado) y revisa ventas |
-| Dueña | Ve los reportes, administra la carta y puede entrar a todas las pantallas |
+| Proveedor | Abre un enlace privado, sin cuenta, y confirma o cambia cantidad, precio y fecha |
+| Dueña | Pide a proveedores, acepta sus cambios y revisa facturas. Ve los reportes, administra la carta y puede entrar a todas las pantallas |
 
-Se cambia de persona en **Usando como**. Eso ordena las pantallas de cada rol, pero no es un control de acceso: el prototipo no tiene login.
-
-Son los actores de la plataforma base. La opción elegida puede sumar otros.
+El proveedor entra por su enlace. Las demás personas se cambian en **Usando como**. Eso ordena las pantallas de cada rol, pero no es un control de acceso: el prototipo no tiene login.
 
 ## Decisiones principales
 

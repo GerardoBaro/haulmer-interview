@@ -7,7 +7,7 @@ INSERT INTO suppliers (id, name, contact, delivery_days) VALUES
 
 INSERT INTO supplies (id, supplier_id, name, unit, pack, pack_size, initial_price, reserve) VALUES
   (1, 1, 'Pollo', 'g', 'kg', 1000, 4200, 2000),
-  (2, 1, 'Arroz', 'g', 'saco de 25 kg', 25000, 28000, 40000),
+  (2, 1, 'Arroz', 'g', 'saco de 25 kg', 25000, 28000, 10000),
   (3, 1, 'Fideos', 'g', 'paquete de 5 kg', 5000, 9500, 5000),
   (4, 1, 'Aceite', 'ml', 'bidón de 5 L', 5000, 11500, 5000),
   (5, 1, 'Masa para wantán', 'un', 'paquete de 100', 100, 5900, 100),

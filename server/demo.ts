@@ -41,7 +41,7 @@ const PERDIDAS: [insumo: number, cantidad: number, motivo: string, haceDias: num
   [16, 2, "Se rompió o derramó", 2],
 ];
 /** Envases que la demo debe sugerir. Los demás insumos quedan cubiertos. */
-const POR_PEDIR: Record<number, number> = { 1: 10, 2: 2, 6: 3, 7: 3, 8: 1, 11: 2 };
+const POR_PEDIR: Record<number, number> = { 1: 10, 2: 1, 6: 3, 7: 3, 8: 1, 11: 2 };
 
 const LISTOS_DESDE = 20;
 const FONDO = 50_000;

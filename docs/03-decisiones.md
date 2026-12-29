@@ -207,6 +207,20 @@ Partimos con el promedio de ventas por día de la semana. Es fácil de explicar 
 
 En el prototipo, la página del proveedor funciona de verdad; Openfactura y el envío por WhatsApp se simulan, y toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
 
+### Qué se construyó y qué se puede mejorar
+
+El **nivel 1 está completo** en el prototipo, salvo que Openfactura y el envío por WhatsApp son simulados. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
+
+| Tema del nivel 2 | Hoy en el prototipo | Qué mejorar |
+| --- | --- | --- |
+| **Recetas** | Vienen cargadas y simplificadas; no se pueden editar | Editor, plantillas por plato e insumos creados desde las facturas. Es lo primero: sin recetas propias no hay nivel 2 |
+| **Predicción** | Promedio de los últimos 28 días por día de la semana | Feriados, clima y tendencia, solo si aciertan más que el promedio |
+| **Reserva y días de entrega** | Fijos para cada insumo y proveedor | Calcularlos con la variación de las ventas y las entregas reales |
+| **Pérdidas repetidas** | Con 3 pérdidas en 14 días, cubre la mitad de los días. Es una regla nuestra, sin validar | Ajustarla por insumo, según cuánto se pierde y cuánto dura |
+| **Conteos** | El usuario elige qué contar | Pedir cada día unos pocos insumos, empezando por los más caros |
+| **Margen y consumo real** | Solo costo de pérdidas y días de inventario | Margen por plato, consumo esperado contra real y compras por fuera estimadas |
+| **Preparaciones** | Cada plato descuenta insumos directos | Salsas, caldos y rendimiento, como el peso que pierde la carne al limpiarla |
+
 ### Métricas
 
 Son metas propuestas, no datos del rubro. Piloto de 8 semanas con 10 restaurantes.
@@ -237,7 +251,7 @@ Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corr
 | Riesgo | Por qué importa | Qué haríamos |
 | --- | --- | --- |
 | **El dueño sigue pidiendo por WhatsApp porque es más rápido** | Afecta la base: sin pedidos en la app, CoWorker no conoce la operación | Repetir un pedido debe tomar menos que escribirlo. Medir cuánto demora y qué parte de las compras pasa por fuera |
-| **El proveedor no abre el enlace** | El pedido queda sin confirmar | Página simple, sin cuenta ni contraseña; el mensaje también trae el pedido escrito y el dueño puede anotar la respuesta |
+| **El proveedor no abre el enlace** | El pedido queda sin confirmar | Página simple, sin cuenta ni contraseña. El dueño puede copiar el pedido como mensaje con un botón y anotar la respuesta |
 | **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Dejarlo para el nivel 2, cuando la app ya demostró valor. Cargar las recetas partiendo de plantillas y de los platos más vendidos |
 | **El inventario se desajusta** | Si no se anotan mermas o porciones distintas, la sugerencia falla y se pierde la confianza | Conteos cortos y rotativos de los insumos más caros; mostrar cuándo fue el último conteo |
 | **Compras sin factura** | Las ferias y mercados no entran por Openfactura | Registro manual rápido; empezar con restaurantes de proveedores estables y formales |

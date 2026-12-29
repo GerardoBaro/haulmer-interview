@@ -132,7 +132,7 @@ test("la demo propone el pedido de la presentación", async () => {
   expect((await post("/api/demo/reiniciar")).status).toBe(200);
   const { suppliers, without_recipe } = await get("/api/compras/sugerencias");
   const central = suppliers[0].items.filter((i: any) => i.qty);
-  expect(central.map((i: any) => [i.name, i.qty])).toEqual([["Pollo", 10], ["Arroz", 2]]);
+  expect(central.map((i: any) => [i.name, i.qty])).toEqual([["Pollo", 10], ["Arroz", 1]]);
   expect(suppliers[1].items.find((i: any) => i.id === LECHUGA)).toMatchObject({ frequent_losses: true, qty: 3 });
   expect(without_recipe).toHaveLength(3);
   expect((await get("/api/compras")).map((c: any) => c.status)).toEqual(["changed", "confirmed", "closed", "closed", "closed"]);

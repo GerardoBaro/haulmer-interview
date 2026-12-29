@@ -129,3 +129,90 @@ export function useAccion() {
   };
   return { ocupado, fallo, ejecutar };
 }
+
+export type Unidad = "g" | "ml" | "un";
+export type Insumo = {
+  id: number;
+  supplier_id: number;
+  name: string;
+  unit: Unidad;
+  pack: string;
+  pack_size: number;
+  reserve: number;
+  stock: number;
+  incoming: number;
+  price: number;
+  losses: number;
+  loss_cost: number;
+  counted_at: number | null;
+};
+export type InsumoInventario = Insumo & { days_left: number | null };
+export type Sugerencia = Insumo & { basis: "ventas" | "ultimo"; days: number; expected: number; frequent_losses: boolean; qty: number };
+export type Proveedor = { id: number; name: string; contact: string; delivery_days: number; items: Sugerencia[] };
+export type Sugerencias = { suppliers: Proveedor[]; without_recipe: string[] };
+export type Movimiento = {
+  id: number;
+  kind: "use" | "purchase" | "loss" | "count";
+  qty: number;
+  reason: string;
+  cost: number | null;
+  created_at: number;
+  dish: string | null;
+};
+
+export type EstadoCompra = "sent" | "changed" | "confirmed" | "received" | "closed" | "cancelled";
+export type Resolucion = "accepted" | "claimed" | "no_invoice";
+export type CompraResumen = {
+  id: number;
+  status: EstadoCompra;
+  resolution: Resolucion | null;
+  created_at: number;
+  delivery_date: string;
+  supplier: string;
+  total: number;
+};
+/** Cantidades en envases y precios por envase, sin IVA. */
+export type ItemPedido = {
+  id: number;
+  name: string;
+  pack: string;
+  qty: number;
+  price: number;
+  confirmed_qty: number | null;
+  confirmed_price: number | null;
+};
+export type ItemCompra = ItemPedido & {
+  received_qty: number | null;
+  rejected_qty: number | null;
+  invoiced_qty: number | null;
+  invoiced_price: number | null;
+};
+export type Compra = {
+  id: number;
+  supplier: string;
+  contact: string;
+  token: string;
+  status: EstadoCompra;
+  delivery_date: string;
+  confirmed_date: string | null;
+  supplier_note: string;
+  replied_by: "supplier" | "owner" | null;
+  replied_at: number | null;
+  invoice_number: number | null;
+  invoiced_at: number | null;
+  resolution: Resolucion | null;
+  items: ItemCompra[];
+  difference: { lines: { id: number; qty: number; price: number; amount: number }[]; amount: number };
+};
+export type PedidoProveedor = {
+  restaurant: string;
+  supplier: string;
+  contact: string;
+  editable: boolean;
+  status: EstadoCompra;
+  delivery_date: string;
+  confirmed_date: string | null;
+  note: string;
+  replied_at: number | null;
+  items: ItemPedido[];
+};

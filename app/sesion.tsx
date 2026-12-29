@@ -4,9 +4,9 @@ import { type Catalogo, type Persona, type Rol, useDatos } from "./api.ts";
 /** Pantallas de cada rol. La primera es su inicio. Ordena la interfaz: sin login, no es un control de acceso. */
 export const PANTALLAS: Record<Rol, string[]> = {
   garzon: ["/salon"],
-  cocina: ["/cocina", "/carta"],
+  cocina: ["/cocina", "/recepcion", "/inventario", "/carta"],
   caja: ["/caja", "/salon", "/turno", "/ventas"],
-  dueno: ["/reportes", "/salon", "/cocina", "/caja", "/turno", "/ventas", "/carta"],
+  dueno: ["/reportes", "/salon", "/cocina", "/caja", "/turno", "/ventas", "/compras", "/recepcion", "/inventario", "/carta"],
 };
 export const ROLES: Record<Rol, string> = { garzon: "Garzón", cocina: "Cocina", caja: "Caja", dueno: "Dueña" };
 

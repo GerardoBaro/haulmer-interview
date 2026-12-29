@@ -6,8 +6,12 @@ import { enviar, useAccion } from "./api.ts";
 import { Fallo } from "./componentes.tsx";
 import { Caja } from "./pages/caja.tsx";
 import { Carta } from "./pages/carta.tsx";
+import { Compras, NuevaCompra, VerCompra } from "./pages/compras.tsx";
 import { Cocina } from "./pages/cocina.tsx";
+import { Inventario } from "./pages/inventario.tsx";
 import { NuevoPedido, VerPedido } from "./pages/pedido.tsx";
+import { Proveedor } from "./pages/proveedor.tsx";
+import { Recepcion, Recepciones } from "./pages/recepcion.tsx";
 import { Reportes } from "./pages/reportes.tsx";
 import { Salon } from "./pages/salon.tsx";
 import { Turno } from "./pages/turno.tsx";
@@ -21,6 +25,9 @@ const NOMBRES: Record<string, string> = {
   "/caja": "Cobrar",
   "/turno": "Turno de caja",
   "/ventas": "Ventas",
+  "/compras": "Compras",
+  "/recepcion": "Recepción",
+  "/inventario": "Inventario",
   "/carta": "Carta",
 };
 
@@ -29,7 +36,7 @@ function Marco() {
   const navegar = useNavigate();
   const { ocupado, fallo, ejecutar } = useAccion();
   const reiniciar = () => {
-    if (!confirm("¿Borrar pedidos, ventas y cajas, y cargar los datos de ejemplo?")) return;
+    if (!confirm("¿Borrar pedidos, ventas, compras e inventario, y cargar los datos de ejemplo?")) return;
     ejecutar(() => enviar("/demo/reiniciar"));
   };
   return (
@@ -81,21 +88,32 @@ function Inicio() {
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <ProveedorSesion>
-      <Routes>
-        <Route element={<Marco />}>
-          <Route path="reportes" element={<Reportes />} />
-          <Route path="salon" element={<Salon />} />
-          <Route path="pedido/nuevo" element={<NuevoPedido />} />
-          <Route path="pedido/:id" element={<VerPedido />} />
-          <Route path="cocina" element={<Cocina />} />
-          <Route path="caja" element={<Caja />} />
-          <Route path="turno" element={<Turno />} />
-          <Route path="ventas" element={<Ventas />} />
-          <Route path="carta" element={<Carta />} />
-          <Route path="*" element={<Inicio />} />
-        </Route>
-      </Routes>
-    </ProveedorSesion>
+    <Routes>
+      <Route path="p/:token" element={<Proveedor />} />
+      <Route
+        element={
+          <ProveedorSesion>
+            <Marco />
+          </ProveedorSesion>
+        }
+      >
+        <Route path="reportes" element={<Reportes />} />
+        <Route path="salon" element={<Salon />} />
+        <Route path="pedido/nuevo" element={<NuevoPedido />} />
+        <Route path="pedido/:id" element={<VerPedido />} />
+        <Route path="cocina" element={<Cocina />} />
+        <Route path="caja" element={<Caja />} />
+        <Route path="turno" element={<Turno />} />
+        <Route path="ventas" element={<Ventas />} />
+        <Route path="compras" element={<Compras />} />
+        <Route path="compras/nueva/:id" element={<NuevaCompra />} />
+        <Route path="compras/:id" element={<VerCompra />} />
+        <Route path="recepcion" element={<Recepciones />} />
+        <Route path="recepcion/:id" element={<Recepcion />} />
+        <Route path="inventario" element={<Inventario />} />
+        <Route path="carta" element={<Carta />} />
+        <Route path="*" element={<Inicio />} />
+      </Route>
+    </Routes>
   </BrowserRouter>,
 );
