@@ -93,7 +93,7 @@ La tabla de comisiones viene de un sitio con enlaces de referido que cita a TUU.
 
 ## 5. CoWorker dentro de Haulmer
 
-No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe proviene de dos fuentes.
+No encontré cifras públicas de clientes. Lo que se sabe proviene de tres fuentes.
 
 **El caso:** es un POS en la nube con comanda, caja, cierre, control a distancia y delivery. Se enfoca en restaurantes chinos de Santiago.
 
@@ -104,6 +104,24 @@ No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe prov
 - Valora pruebas automáticas, uso de Claude Code o Codex y aviso temprano de dudas y riesgos.
 - Considera deseable hablar español y chino.
 
+### Lo que anuncia su sitio
+
+Revisé [coworkerpos.cl][coworker] y sus videos de demostración el 27 de diciembre de 2026. No entré a las zonas con login.
+
+| Anuncia | No menciona |
+| --- | --- |
+| Pedir y cobrar en la mesa con TUU, con 10% de propina sugerida (video) | Repartir propinas entre garzones |
+| Página propia de retiro y delivery, con Uber Direct (video) | Proveedores, compras, insumos o inventario |
+| Ventas, pedidos y precios desde el celular del dueño | Facturas de compra |
+| Pedidos por QR y kiosco, división de cuenta, cierre de caja | Turnos del personal |
+| Español, mandarín y cantonés | Reservas y clientes frecuentes |
+
+- Es **gratis con el uso de TUU**.
+- El equipo de CoWorker instala el sistema y carga la carta. Puede usarse junto al sistema actual.
+- Se compara con Garzoon, que según esa misma tabla ofrece "platos y recetas".
+
+**Cautela:** un sitio puede anunciar funciones que todavía se están validando, y que no mencione algo no prueba que no exista. No sé cuántos restaurantes usan cada una.
+
 ### Diferencias con TUU Gastronomía
 
 | | CoWorker | TUU Gastronomía |
@@ -111,7 +129,7 @@ No encontré sitio, precios ni cifras públicas de CoWorker. Lo que se sabe prov
 | Segmento | Restaurantes chinos con servicio a la mesa | Cafeterías, foodtrucks, comida rápida, restaurantes |
 | Mesas y comandas | Sí | Sí |
 | Delivery | Sí, según el caso | Su [ayuda][ayuda] menciona pedidos de delivery y retiro en cocina |
-| Precio | No publicado | Incluido con la máquina |
+| Precio | Gratis con el uso de TUU | Incluido con la máquina |
 
 **Inferencia:** la ventaja de CoWorker es la **especialización**: idioma, cartas extensas, forma de operar y red de proveedores de la comunidad.
 
@@ -183,25 +201,25 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 | # | Opción | A favor | En contra |
 | --- | --- | --- | --- |
 | 1 | Carta impresa | Muy alineada con el segmento bilingüe; fácil de mostrar al vender | Poco vínculo con pagos; se usa pocas veces |
-| 2 | Garzón con máquina | Más pagos por TUU | Requiere equipos por garzón; límite legal en propinas |
+| 2 | Garzón con máquina | Más pagos por TUU | CoWorker ya anuncia el cobro en la mesa; límite legal en propinas |
 | 3 | Turnos | Útil para el dueño | Genérica y con poco vínculo con el ecosistema |
-| 4 | Delivery propio | Aumenta ventas, usa la pasarela y suma comensales | Hay que generar demanda |
-| 5 | Proveedores | Suma empresas que también pueden usar Openfactura y AndCo.; difícil de copiar | Necesita densidad en ambos lados |
+| 4 | Delivery propio | Aumenta ventas, usa la pasarela y suma comensales | CoWorker ya lo anuncia; hay que generar demanda |
+| 5 | Proveedores | Conecta las compras con Openfactura y, más adelante, con AndCo.; CoWorker no la anuncia | Depende de proveedores que facturen |
 | 6 | Clientes frecuentes | Ayuda a vender más a quienes ya conocen el local | Necesita datos de clientes; el delivery propio los genera |
 | 7 | Restaurante en tu mano | Coincide con la idea del "CFO digital" | CoWorker ya tiene control a distancia |
 | 8 | Reservas | Suma comensales | TUU Reserva ya cubre gran parte |
 
-**Lectura provisional:** la opción 4 sigue siendo la candidata más fuerte porque conecta ventas, pagos y comensales, y alimenta la opción 6. Su punto débil es que no trae demanda por sí sola. La opción 5 queda mejor parada que antes de investigar y es una buena candidata a "pololeo".
+**Lectura:** las opciones 2 y 4 son las que más mueven pagos, pero CoWorker ya anuncia gran parte de ambas. La 5 es la que más agrega a lo que ya existe. La elección está en [Decisiones](03-decisiones.md#2-cásate-pololea-o-mátala).
 
 ### Preguntas para la entrevista
 
-1. ¿Qué cubre hoy el delivery de CoWorker?
+1. ¿Los restaurantes ya cobran en la mesa con TUU desde CoWorker?
 2. ¿Qué pesa más hoy: conseguir restaurantes o evitar que se vayan?
-3. ¿CoWorker ya cobra con TUU y emite con Openfactura?
+3. ¿Cuántos clientes de CoWorker reciben sus facturas de compra en Openfactura?
 
 ## 10. Lo que no pude confirmar
 
-- **CoWorker:** cantidad de clientes, precios, abandono y alcance real del delivery.
+- **CoWorker:** cantidad de clientes, abandono y uso real de lo que anuncia su sitio.
 - **Clientes totales:** [una nota][startupslatam] habla de más de 100.000 negocios vinculados a Haulmer, mientras TUU publica más de 60.000. Podrían medir cosas distintas; uso la cifra de TUU.
 - **Año de fundación:** aparecen 2016 y 2017. Uso 2017, la fecha del sitio de Haulmer.
 - **Compra de Fpay:** [Chócale][chocale] la sitúa en marzo de 2025 y [La Tercera][latercera], en el cuarto trimestre.
@@ -210,6 +228,7 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 - **Resultados de AndCo.:** no encontré cifras posteriores al lanzamiento.
 - **Partners:** el valor de la tarifa preferencial. La página explica el modelo, pero no publica cifras ([Alianzas][alianzas]).
 
+[coworker]: https://coworkerpos.cl/landing
 [tsj]: https://www.startupjournal.io/article/haulmer-lanza-andco-cuenta-digital-pymes-chile-neobanco
 [quienes]: https://www.haulmer.com/quienes-somos/
 [perfil]: https://fintechile.org/noticias/factura-us-34-millones-y-pocos-lo-conocen-san-feng-el-chileno-taiwanes-detras-de-haulmer

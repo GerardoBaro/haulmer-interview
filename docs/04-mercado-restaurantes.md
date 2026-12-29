@@ -70,10 +70,10 @@ Modelo general, armado con las fuentes de esta página y conocimiento común del
 
 ## 6. Efecto en la matriz
 
-- **Opción 2 (garzón): se mantiene en 16.** Con equipos más chicos, ahorrar viajes vale más, pero comprar una máquina por garzón puede frenar la adopción.
+- **Opción 2 (garzón): se mantiene en 16.** Con equipos más chicos, ahorrar viajes vale más. La máquina cuesta desde $64.900 + IVA ([TUU](https://www.tuu.cl/comprar-pro-2-s)), así que el precio pesa menos de lo que supusimos al principio.
 - **Opción 4 (delivery): baja de 15 a 14.** En comida rápida, la venta digital propia es menos de la mitad que la de plataformas. El desafío es atraer pedidos, no solo recibirlos.
 - **Opción 5 (proveedores): baja de 15 a 14.** Ya no suma proveedores ni pagos a TUU. A cambio, Openfactura la hace más fácil de construir y elimina su mayor riesgo, convencer proveedores.
-- **Opción 3 (turnos): sin cambios.** La ley de 40 horas la hace más urgente, pero sigue sin sumar ventas ni actores.
+- **Opción 3 (turnos): sin cambios.** La ley de 40 horas la hace más urgente, pero sigue sin sumar ventas ni actores, y un sistema de asistencia requiere autorización de la Dirección del Trabajo.
 
 ## 7. Qué preguntar a un restaurante
 
