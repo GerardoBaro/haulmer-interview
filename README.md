@@ -59,24 +59,19 @@ El panel **Demo**, abajo a la izquierda, cambia de persona y reinicia los datos.
 
 ## Uso de IA
 
-Usé un agente de programación para investigar, cuestionar la elección, escribir código, pruebas y documentos, y revisar las pantallas en el navegador. Definí la opción, el alcance y el recorrido.
+Usé un agente de programación para investigar, escribir código, pruebas y documentos, y revisar las pantallas. Yo definí la opción, el alcance y el recorrido.
 
-Qué hubo que corregir:
-
-- **Investigación:** al releer el sitio de CoWorker, vimos que ya anuncia cobrar en la mesa. Eso debilitó la opción 2, la de mayor puntaje.
-- **Alcance:** la IA tendía a extenderse. Dejé la interfaz solo en español y separé la primera versión en dos niveles.
-- **Aviso al proveedor:** pedí que llevara solo el enlace y que copiar el pedido como mensaje fuera un botón aparte.
-- **Interfaz:** los componentes hechos a mano se reemplazaron por shadcn/ui, y se corrigieron acciones que quedaban cortadas en el teléfono.
+Tuve que corregir sobre todo el alcance, porque tendía a extenderse, el aviso al proveedor, que ahora lleva solo el enlace, y la interfaz, que pasó de componentes hechos a mano a shadcn/ui.
 
 ## Tiempo por etapa
 
-| Etapa | Tiempo |
+| Etapa | Horas |
 | --- | --- |
-| Análisis: matriz y elección | |
-| Diseño del prototipo (qué construir y cómo) | |
-| Desarrollo del prototipo | |
-| README y preparación de la presentación | |
-| **Total** | |
+| Análisis: matriz y elección | 1,5 |
+| Diseño del prototipo (qué construir y cómo) | 1 |
+| Desarrollo del prototipo | 1 |
+| README y preparación de la presentación | 0,5 |
+| **Total** | **4** |
 
 ## Más detalle
 
