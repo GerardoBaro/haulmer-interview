@@ -152,17 +152,24 @@ No tenemos evidencia directa de que esto atraiga o retenga restaurantes. Es lo q
 
 ### Primera versión
 
-Incluye el ciclo completo con **inventario de todos los insumos**:
+Tiene dos niveles. Ambos son parte de la primera versión, pero el restaurante recibe valor desde el primero, **sin cargar recetas**.
 
-1. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
-2. **Inventario:** baja con cada venta y sube con cada recepción. Permite registrar mermas y corregir con un conteo. Cada cambio queda en un historial.
-3. **Sugerencia de compra:** calcula cuánto pedir a cada proveedor y muestra el porqué.
-4. **Pedido:** el dueño lo ajusta en su idioma y lo envía en español por WhatsApp. El proveedor no instala nada.
-5. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto.
-6. **Factura:** se compara con el pedido y la recepción. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
-7. **Panel:** los indicadores de arriba.
+**Nivel 1: comprar con control.** Solo necesita proveedores e insumos habituales.
 
-**Cómo se calcula la sugerencia:** consumo esperado hasta la próxima entrega + reserva − lo que queda − lo que ya viene en camino.
+1. **Sugerencia inicial:** repite el último pedido a cada proveedor y propone cuándo volver a comprar.
+2. **Pedido:** el dueño lo ajusta en su idioma y lo envía en español por WhatsApp. El proveedor no instala nada.
+3. **Recepción:** cocina confirma lo que llegó y corrige solo lo distinto.
+4. **Factura:** se compara con el pedido y la recepción. Avisa si cambió el precio, si falta algo o si se cobró algo que no llegó. El SII da 8 días corridos para reclamar, y decide el dueño.
+
+**Nivel 2: operar con datos.** Necesita recetas, ventas en CoWorker y un conteo inicial.
+
+5. **Recetas e insumos:** qué usa cada plato y en qué cantidad. Los insumos pueden tener distinta unidad de compra y de uso, como sacos y gramos.
+6. **Inventario de todos los insumos:** baja con cada venta y sube con cada recepción. Permite registrar mermas y corregir con un conteo. Cada cambio queda en un historial.
+7. **Sugerencia por demanda:** reemplaza a la inicial. Calcula cuánto pedir según las ventas y lo que queda, y muestra el porqué.
+
+El **panel del dueño** crece con los niveles: primero gasto, precios y cumplimiento por proveedor; después margen por plato, consumo y días de inventario.
+
+**Cómo se calcula la sugerencia por demanda:** consumo esperado hasta la próxima entrega + reserva − lo que queda − lo que ya viene en camino.
 
 Ejemplo inventado: el arroz se consume a 6 kg por día y la próxima entrega es en 3 días. Con una reserva de 4 kg y 10 kg en bodega, se sugiere pedir 18 + 4 − 10 = **12 kg**.
 
@@ -179,26 +186,39 @@ Partimos con el promedio de ventas por día de la semana. Es fácil de explicar 
 | Pago con AndCo. y financiamiento | Son los pasos siguientes de la integración |
 | Reclamo automático de facturas | Tiene efectos legales, así que lo decide una persona |
 
-En el prototipo, Openfactura y WhatsApp se simulan.
+En el prototipo, Openfactura y WhatsApp se simulan, y toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
 
 ### Métricas
 
 Son metas propuestas, no datos del rubro. Piloto de 8 semanas con 10 restaurantes.
 
-| Métrica | Qué prueba | Meta |
-| --- | --- | --- |
-| **Uso:** restaurantes que cada semana hacen un pedido y un conteo | Que el trabajo de mantenerlo vale la pena | 6 de 10 en la semana 8 |
-| **Valor:** diferencia entre consumo esperado y real, en pesos | Que hay más control, no solo más datos | Baja 20% entre las semanas 2 y 8 |
-| **Crecimiento:** restaurantes que llegan por esta función y siguen activos a los 90 días | Que ayuda a crecer a CoWorker | Al menos 3 de cada 10 nuevos la mencionan como motivo |
+| Métrica | Qué prueba | Nivel 1 | Nivel 2 |
+| --- | --- | --- | --- |
+| **Uso** | Que CoWorker conoce la operación | Parte de lo facturado que se pidió por CoWorker. Meta: 70% en la semana 8 | Se complementa con las compras por fuera estimadas (abajo) |
+| **Valor** | Que hay más control, no solo más datos | Pesos en diferencias de factura detectadas y resueltas. Meta: al menos la mitad de los restaurantes encuentra una | Diferencia entre consumo esperado y real, en pesos. Meta: baja 20% entre el primer mes con recetas y el siguiente |
+| **Crecimiento** | Que ayuda a crecer a CoWorker | Restaurantes activos a los 90 días, con y sin la función. Se mide después del piloto | Igual |
 
-Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corrige casi todas, la predicción no sirve. La merma se mide desde la semana 2 porque la primera se usa para cargar datos y hacer el conteo inicial.
+El valor del nivel 2 llega después porque tiene un **costo de puesta en marcha**: cargar recetas y hacer el conteo inicial. Si el piloto termina antes de completar dos meses con recetas, se informa como resultado parcial.
+
+**Compras por fuera: demanda contra oferta.** Si las ventas exigen más insumos de los que CoWorker vio entrar, la diferencia se compró por otro lado:
+
+> compras por fuera ≈ consumo esperado + mermas registradas − (inventario inicial + recibido en CoWorker − inventario final)
+
+Ejemplo inventado: las ventas del mes exigen 55 kg de arroz. Había 10 kg, se recibieron 40 kg y quedan 8 kg, así que solo se explican 42 kg. Al menos **13 kg** se compraron por fuera.
+
+- **Cubre lo que la factura no ve**, como las compras en ferias.
+- **Es un mínimo.** Una compra por fuera y una pérdida no registrada se compensan: si además se perdieron 5 kg, en realidad se compraron 18 kg.
+- **Si da negativo**, se consumió más de lo esperado: hay merma, porciones más grandes o una receta mal cargada.
+- **Por eso va junto al valor del nivel 2.** Ambos salen del mismo balance, así que una caída de la merma solo cuenta si las compras por fuera no subieron.
+
+Además vigilaríamos cuántas sugerencias acepta el dueño sin cambios. Si corrige casi todas, la predicción no sirve.
 
 ### Riesgos
 
 | Riesgo | Por qué importa | Qué haríamos |
 | --- | --- | --- |
 | **El dueño sigue pidiendo por WhatsApp porque es más rápido** | Afecta la base: sin pedidos en la app, CoWorker no conoce la operación | Repetir un pedido debe tomar menos que escribirlo. Medir cuánto demora y qué parte de las compras pasa por fuera |
-| **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Cargar las recetas junto con la carta, partiendo de plantillas y de los platos más vendidos |
+| **Cargar los datos toma demasiado** | Es el costo de incluir inventario completo. En un café se estimaron unos 400 minutos para 150 insumos y 50 recetas | Dejarlo para el nivel 2, cuando la app ya demostró valor. Cargar las recetas partiendo de plantillas y de los platos más vendidos |
 | **El inventario se desajusta** | Si no se anotan mermas o porciones distintas, la sugerencia falla y se pierde la confianza | Conteos cortos y rotativos de los insumos más caros; mostrar cuándo fue el último conteo |
 | **Compras sin factura** | Las ferias y mercados no entran por Openfactura | Registro manual rápido; empezar con restaurantes de proveedores estables y formales |
 | **La factura no trae el detalle** | Sin él no se puede comparar por producto | Probar la API con facturas reales **antes** de construir. Es el supuesto técnico más importante |
