@@ -1,4 +1,5 @@
-import { DIA, inicioDelDia } from "./fechas.ts";
+import { DIA, fechaLocal, inicioDelDia } from "./fechas.ts";
+import { leerInventario, sugerir } from "./sugerencia.ts";
 
 type Linea = [plato: number, cantidad: number];
 type Pedido = { mesa?: number; cliente?: string; garzon: number; hace: number; platos: Linea[]; pago?: "card" | "cash" };
@@ -17,6 +18,31 @@ const HOY: Pedido[] = [
   { cliente: "Rodrigo", garzon: 5, hace: 6, platos: [[4, 1], [8, 1], [1, 1]] },
   { mesa: 7, garzon: 1, hace: 3, platos: [[14, 1], [9, 2], [8, 2], [18, 4]] },
 ];
+type CompraDemo = {
+  id: number;
+  proveedor: number;
+  hace: number;
+  entrega: number;
+  estado: "changed" | "confirmed" | "closed";
+  nota?: string;
+  items: [insumo: number, pedido: number, confirmado?: number, precio?: number][];
+};
+const COMPRAS: CompraDemo[] = [
+  { id: 1, proveedor: 2, hace: 6, entrega: -5, estado: "closed", items: [[6, 6], [7, 4], [8, 1], [9, 1]] },
+  { id: 2, proveedor: 1, hace: 5, entrega: -4, estado: "closed", items: [[1, 10], [2, 1], [4, 1]] },
+  { id: 3, proveedor: 3, hace: 5, entrega: -4, estado: "closed", items: [[11, 5], [12, 4]] },
+  { id: 4, proveedor: 4, hace: 1, entrega: 0, estado: "confirmed", items: [[16, 2], [17, 1], [18, 1]] },
+  { id: 5, proveedor: 3, hace: 1, entrega: 1, estado: "changed", nota: "Me queda menos vacuno esta semana.", items: [[11, 6, 4, 9200], [14, 2]] },
+];
+const PERDIDAS: [insumo: number, cantidad: number, motivo: string, haceDias: number][] = [
+  [6, 1000, "Se pudrió", 5],
+  [6, 500, "Se pudrió", 3],
+  [6, 1000, "Se pudrió", 1],
+  [16, 2, "Se rompió o derramó", 2],
+];
+/** Envases que la demo debe sugerir. Los demás insumos quedan cubiertos. */
+const POR_PEDIR: Record<number, number> = { 1: 10, 2: 2, 6: 3, 7: 3, 8: 1, 11: 2 };
+
 const LISTOS_DESDE = 20;
 const FONDO = 50_000;
 
@@ -29,7 +55,7 @@ function azar() {
   };
 }
 
-/** Borra la actividad y carga seis días de ventas y un servicio en curso. No toca la carta. */
+/** Borra la actividad y carga seis días de ventas y compras, y un servicio en curso. No toca carta, recetas ni proveedores. */
 export async function reiniciarDemo(db: D1Database) {
   const ahora = Date.now();
   const hoy = inicioDelDia(ahora);
@@ -78,6 +104,9 @@ export async function reiniciarDemo(db: D1Database) {
   }
 
   await db.batch([
+    db.prepare("DELETE FROM stock_movements"),
+    db.prepare("DELETE FROM purchase_items"),
+    db.prepare("DELETE FROM purchases"),
     db.prepare("DELETE FROM payments"),
     db.prepare("DELETE FROM cash_movements"),
     db.prepare("DELETE FROM cash_sessions"),
@@ -124,4 +153,90 @@ export async function reiniciarDemo(db: D1Database) {
       )
       .bind(JSON.stringify(cajas)),
   ]);
+  await cargarCompras(db, ahora);
+}
+
+async function cargarCompras(db: D1Database, ahora: number) {
+  const dia = (n: number) => inicioDelDia(ahora + n * DIA) + 11 * 3_600_000;
+  const pedidos = COMPRAS.map((c) => {
+    const creado = dia(-c.hace);
+    const cerrado = c.estado === "closed";
+    return {
+      ...c,
+      token: crypto.randomUUID(),
+      creado,
+      fecha: fechaLocal(ahora + c.entrega * DIA),
+      respondido: creado + 3_600_000,
+      recibido: cerrado ? dia(c.entrega) : null,
+      factura: cerrado ? 48200 + c.id : null,
+      nota: c.nota ?? "",
+    };
+  });
+  const lineas = COMPRAS.flatMap((c) =>
+    c.items.map(([insumo, pedido, confirmado = pedido, precio]) => ({
+      compra: c.id,
+      insumo,
+      pedido,
+      confirmado,
+      precio: precio ?? null,
+      cerrado: c.estado === "closed" ? 1 : 0,
+    })),
+  );
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO purchases (id, supplier_id, token, status, delivery_date, confirmed_date, supplier_note, replied_by,
+           created_at, replied_at, received_at, invoice_number, invoiced_at, resolution, closed_at)
+         SELECT value ->> 'id', value ->> 'proveedor', value ->> 'token', value ->> 'estado', value ->> 'fecha', value ->> 'fecha',
+           value ->> 'nota', 'supplier', value ->> 'creado', value ->> 'respondido', value ->> 'recibido', value ->> 'factura',
+           value ->> 'recibido', CASE WHEN value ->> 'factura' IS NOT NULL THEN 'accepted' END, value ->> 'recibido'
+         FROM json_each(?)`,
+      )
+      .bind(JSON.stringify(pedidos)),
+    db
+      .prepare(
+        `INSERT INTO purchase_items (purchase_id, supply_id, qty, price, confirmed_qty, confirmed_price,
+           received_qty, rejected_qty, invoiced_qty, invoiced_price)
+         SELECT j.value ->> 'compra', s.id, j.value ->> 'pedido', s.initial_price, j.value ->> 'confirmado',
+           COALESCE(j.value ->> 'precio', s.initial_price),
+           CASE WHEN j.value ->> 'cerrado' THEN j.value ->> 'confirmado' END, CASE WHEN j.value ->> 'cerrado' THEN 0 END,
+           CASE WHEN j.value ->> 'cerrado' THEN j.value ->> 'confirmado' END, CASE WHEN j.value ->> 'cerrado' THEN s.initial_price END
+         FROM json_each(?) j JOIN supplies s ON s.id = j.value ->> 'insumo' ORDER BY j.key`,
+      )
+      .bind(JSON.stringify(lineas)),
+    db.prepare(
+      `INSERT INTO stock_movements (supply_id, kind, qty, reason, purchase_item_id, created_at)
+       SELECT s.id, 'purchase', i.received_qty * s.pack_size, 'Pedido ' || p.id, i.id, p.received_at
+       FROM purchase_items i JOIN purchases p ON p.id = i.purchase_id JOIN supplies s ON s.id = i.supply_id WHERE p.status = 'closed'`,
+    ),
+    db.prepare(
+      `INSERT INTO stock_movements (supply_id, kind, qty, order_item_id, created_at)
+       SELECT r.supply_id, 'use', -r.qty * i.qty, i.id, i.sent_at
+       FROM order_items i JOIN recipes r ON r.dish_id = i.dish_id WHERE i.status = 'ready'`,
+    ),
+    db
+      .prepare(
+        `INSERT INTO stock_movements (supply_id, kind, qty, reason, cost, created_at)
+         SELECT s.id, 'loss', -(j.value ->> 1), j.value ->> 2,
+           CAST(ROUND(1.0 * (j.value ->> 1) * s.initial_price / s.pack_size) AS INTEGER), ? - (j.value ->> 3) * 86400000
+         FROM json_each(?) j JOIN supplies s ON s.id = j.value ->> 0`,
+      )
+      .bind(ahora, JSON.stringify(PERDIDAS)),
+  ]);
+
+  // El conteo inicial se elige para que la sugerencia de hoy sea la de POR_PEDIR, sin importar la fecha de la demo.
+  const { insumos, historial } = await leerInventario(db);
+  const { results: proveedores } = await db.prepare("SELECT id, delivery_days FROM suppliers").all<{ id: number; delivery_days: number }>();
+  const conteos = insumos.map((i) => {
+    const s = sugerir(i, historial, proveedores.find((p) => p.id === i.supplier_id)!.delivery_days);
+    const final = s.expected + i.reserve - i.incoming - ((POR_PEDIR[i.id] ?? 0) - 0.5) * i.pack_size;
+    return { id: i.id, qty: Math.round(Math.max(0, final) - i.stock) };
+  });
+  await db
+    .prepare(
+      `INSERT INTO stock_movements (supply_id, kind, qty, reason, created_at)
+       SELECT value ->> 'id', 'count', value ->> 'qty', 'Conteo inicial', ? FROM json_each(?)`,
+    )
+    .bind(dia(-6), JSON.stringify(conteos))
+    .run();
 }

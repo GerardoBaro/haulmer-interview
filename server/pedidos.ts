@@ -156,14 +156,23 @@ pedidos.get("/cocina", async (c) => {
   return c.json(results);
 });
 
-/** Marca listos uno o varios platos de una comanda. */
+/** Marca listos uno o varios platos y descuenta sus insumos. Un plato sin receta no descuenta nada. */
 pedidos.post("/cocina/listo", async (c) => {
   const { ids } = await cuerpo(c);
   if (!Array.isArray(ids) || !ids.length || !ids.every(entero)) return c.json({ error: "Elige un plato." }, 400);
-  const r = await c.env.DB.prepare(
-    "UPDATE order_items SET status = 'ready' WHERE status = 'pending' AND id IN (SELECT value FROM json_each(?))",
-  )
-    .bind(JSON.stringify(ids))
-    .run();
-  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "Esos platos ya no están pendientes." }, 409);
+  const json = JSON.stringify(ids);
+  const db = c.env.DB;
+  const [, r] = await db.batch([
+    db
+      .prepare(
+        `INSERT INTO stock_movements (supply_id, kind, qty, order_item_id, created_at)
+         SELECT r.supply_id, 'use', -r.qty * i.qty, i.id, ? FROM order_items i JOIN recipes r ON r.dish_id = i.dish_id
+         WHERE i.status = 'pending' AND i.id IN (SELECT value FROM json_each(?))`,
+      )
+      .bind(Date.now(), json),
+    db
+      .prepare("UPDATE order_items SET status = 'ready' WHERE status = 'pending' AND id IN (SELECT value FROM json_each(?))")
+      .bind(json),
+  ]);
+  return r?.meta.changes ? c.json({ ok: true }) : c.json({ error: "Esos platos ya no están pendientes." }, 409);
 });
