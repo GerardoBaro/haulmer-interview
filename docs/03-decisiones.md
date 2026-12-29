@@ -1,6 +1,6 @@
-# Decisiones de la Parte A
+# Decisiones
 
-Registro de lo que decidimos y por qué. De aquí salen el análisis final (máximo 2 páginas) y la presentación. La evidencia de mercado está en [04-mercado-restaurantes.md](04-mercado-restaurantes.md).
+Desarrollo completo de la [Parte A](00-analisis.md), que resume esto en 2 páginas. La evidencia de mercado está en [04-mercado-restaurantes.md](04-mercado-restaurantes.md).
 
 ## Decidido
 
@@ -209,7 +209,7 @@ En el prototipo, la página del proveedor funciona de verdad; Openfactura y el e
 
 ### Qué se construyó y qué se puede mejorar
 
-El **nivel 1 está completo** en el prototipo, salvo que Openfactura y el envío por WhatsApp son simulados. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
+El **flujo del nivel 1 funciona de principio a fin**, con Openfactura y el envío por WhatsApp simulados. Le faltan el aviso de cuándo volver a comprar y el panel de gasto y cumplimiento por proveedor. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
 
 | Tema del nivel 2 | Hoy en el prototipo | Qué mejorar |
 | --- | --- | --- |

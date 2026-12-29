@@ -211,12 +211,6 @@ Todo este cuadro es **inferencia**. Es un insumo para la matriz, no la matriz.
 
 **Lectura:** las opciones 2 y 4 son las que más mueven pagos, pero CoWorker ya anuncia gran parte de ambas. La 5 es la que más agrega a lo que ya existe. La elección está en [Decisiones](03-decisiones.md#2-cásate-pololea-o-mátala).
 
-### Preguntas para la entrevista
-
-1. ¿Los restaurantes ya cobran en la mesa con TUU desde CoWorker?
-2. ¿Qué pesa más hoy: conseguir restaurantes o evitar que se vayan?
-3. ¿Cuántos clientes de CoWorker reciben sus facturas de compra en Openfactura?
-
 ## 10. Lo que no pude confirmar
 
 - **CoWorker:** cantidad de clientes, abandono y uso real de lo que anuncia su sitio.

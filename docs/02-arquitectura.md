@@ -1,6 +1,6 @@
 # Arquitectura
 
-El stack está decidido y la plataforma base está construida: salón, pedidos para llevar, delivery, cocina, cobro, turno de caja, ventas, carta y reportes. Encima está la opción elegida: compras a proveedores, recepción e inventario.
+El prototipo tiene dos partes: un POS (salón, para llevar, delivery, cocina, cobro, turno de caja, ventas, carta y reportes) y, encima, la opción elegida: compras a proveedores, recepción, inventario, recetas y predicción.
 
 ## Stack
 
@@ -20,9 +20,7 @@ El prototipo corre en local con `cf dev`. No requiere deploy.
 ```text
 .
 ├── README.md
-├── docs/                  # Investigación, arquitectura y decisiones
-├── presentacion/
-│   └── index.html         # Presentación de la Parte C, en un solo archivo
+├── docs/                  # Análisis, arquitectura, decisiones e investigación
 ├── app/                   # Interfaz en React
 │   └── components/ui/     # Componentes de shadcn, adaptados a uso táctil
 ├── server/                # API y reglas de negocio
@@ -57,6 +55,8 @@ Cada insumo perecible tiene un plazo de conteo (`check_days`). Al pasarse, Inven
 
 ## Deshacer
 
-Cada acción del personal guarda qué filas cambió, mediante triggers de la base (`migrations/0006_deshacer.sql`). `acciones.ts` las devuelve a su estado anterior durante 2 minutos. Si algo cambió después, responde con un error y no toca nada. La respuesta que el proveedor envía por su enlace no se puede deshacer.
+Cada acción del personal guarda qué filas cambió, mediante triggers de la base (`migrations/0006_deshacer.sql`). `acciones.ts` las devuelve a su estado anterior durante 2 minutos; el botón se muestra unos 10 segundos. Si algo cambió después, responde con un error y no toca nada. La respuesta que el proveedor envía por su enlace no se puede deshacer.
 
-**Límites del prototipo:** no hay login, así que solo el enlace del proveedor está protegido, por ser difícil de adivinar. La factura simulada cobra lo confirmado y sube un precio de Distribuidora Central. Los datos de ejemplo ajustan el conteo inicial para que siempre haya algo que pedir.
+## Límites
+
+No hay login, así que solo el enlace del proveedor está protegido, por ser difícil de adivinar. La factura simulada cobra lo confirmado y sube un precio de Distribuidora Central. Los datos de ejemplo ajustan el conteo inicial para que siempre haya algo que pedir.

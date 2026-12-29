@@ -62,7 +62,7 @@ Modelo general, armado con las fuentes de esta página y conocimiento común del
 | Haulmer ya puede leer esas facturas | La API de Openfactura [lista documentos recibidos](https://docsapi-openfactura.haulmer.com/), permite reclamar mercadería faltante y ofrece el XML | **Cierto según la documentación, sin probar** 🟡 |
 | Sirve para todas las compras | Una compra en feria o con boleta no llega como factura al restaurante | **Falso** 🟡 |
 
-**Cómo funcionaría:** el dueño arma el pedido en chino → CoWorker genera el mensaje en español para el WhatsApp del proveedor → llega la factura por Openfactura → CoWorker compara lo pedido con lo facturado → el dueño confirma lo recibido o reclama. El SII da [8 días corridos](https://www.sii.cl/preguntas_frecuentes/factura_electronica/001_003_6914.htm) para reclamar.
+**Cómo funcionaría:** el dueño arma el pedido en su idioma → el proveedor recibe un enlace por WhatsApp y confirma en español → llega la factura por Openfactura → CoWorker compara lo pedido con lo facturado → el dueño confirma lo recibido o reclama. El SII da [8 días corridos](https://www.sii.cl/preguntas_frecuentes/factura_electronica/001_003_6914.htm) para reclamar.
 
 **Límites:**
 - El Registro de Compras del SII entrega solo el resumen. El detalle exige que el XML llegue al correo de intercambio del restaurante ([Notta](https://notta.cl/docs/api/recepcion)).
