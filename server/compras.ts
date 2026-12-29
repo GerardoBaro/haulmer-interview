@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { registrar } from "./acciones.ts";
-import { type App, cuerpo, entero, fechaValida, monto, texto } from "./comun.ts";
+import { type App, cuerpo, entero, fechaValida, monto, numeroWhatsApp, texto } from "./comun.ts";
 import { diferencias, type ItemCompra } from "./diferencias.ts";
 import { fechaLocal } from "./fechas.ts";
 import { buscarFactura } from "./openfactura.ts";
@@ -13,6 +13,7 @@ type Compra = {
   supplier_id: number;
   supplier: string;
   contact: string;
+  phone: string;
   token: string;
   status: "sent" | "changed" | "confirmed" | "received" | "closed" | "cancelled";
   delivery_date: string;
@@ -30,7 +31,7 @@ type Compra = {
 
 async function leerCompra(db: D1Database, id: number) {
   const compra = await db
-    .prepare("SELECT p.*, s.name AS supplier, s.contact FROM purchases p JOIN suppliers s ON s.id = p.supplier_id WHERE p.id = ?")
+    .prepare("SELECT p.*, s.name AS supplier, s.contact, s.phone FROM purchases p JOIN suppliers s ON s.id = p.supplier_id WHERE p.id = ?")
     .bind(id)
     .all<Compra>();
   const c = compra.results[0];
@@ -253,6 +254,15 @@ compras.post("/compras/:id/cerrar", async (c) => {
     ).bind(resolution, Date.now(), Number(c.req.param("id"))),
   ]);
   return accion ? c.json({ ok: true, accion }) : c.json({ error: "Ese pedido no se puede cerrar así." }, 409);
+});
+
+/** Guarda el WhatsApp del proveedor, o lo borra si llega vacío. */
+compras.patch("/proveedores/:id", async (c) => {
+  const { phone } = await cuerpo(c);
+  const numero = phone === "" ? "" : numeroWhatsApp(phone);
+  if (numero === null) return c.json({ error: "Escribe un celular chileno, o un número con + y código de país." }, 400);
+  const r = await c.env.DB.prepare("UPDATE suppliers SET phone = ? WHERE id = ?").bind(numero, Number(c.req.param("id"))).run();
+  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "Ese proveedor no existe." }, 404);
 });
 
 /** Lo único que ve el proveedor: este pedido. No incluye ids del restaurante, inventario ni otros proveedores. */

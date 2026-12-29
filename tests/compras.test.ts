@@ -142,3 +142,21 @@ test("la demo propone el pedido de la presentación", async () => {
     expect(inicial.qty).toBeGreaterThanOrEqual(0);
   }
 });
+
+test("el WhatsApp del proveedor se normaliza y no sale en su página", async () => {
+  const c = await pedir();
+  const guardar = (phone: unknown, id = CENTRAL) => app.request(`/api/proveedores/${id}`, { method: "PATCH", body: JSON.stringify({ phone }) }, { DB });
+  const leer = async () => (await get(`/api/compras/${c.id}`)).phone;
+  expect(c.phone).toBe("");
+  for (const [escrito, guardado] of [["9 1234 5678", "56912345678"], ["+56 9 1234-5678", "56912345678"], ["56912345678", "56912345678"], ["+1 (415) 555 0100", "14155550100"]]) {
+    expect((await guardar(escrito)).status).toBe(200);
+    expect(await leer()).toBe(guardado);
+  }
+  for (const malo of ["123", "+56 2 2345 6789", "4155550100", "hola 912345678", "+", null]) expect((await guardar(malo)).status).toBe(400);
+  expect((await guardar("912345678", 99)).status).toBe(404);
+  expect(await get(`/api/proveedor/${c.token}`)).not.toHaveProperty("phone");
+  // Reiniciar la demo conserva el número, para no escribirlo de nuevo antes de presentar.
+  await post("/api/demo/reiniciar");
+  expect((await get("/api/compras/sugerencias")).suppliers[0].phone).toBe("14155550100");
+  expect((await guardar("")).status).toBe(200);
+});

@@ -214,8 +214,11 @@ export type ItemCompra = ItemPedido & {
 };
 export type Compra = {
   id: number;
+  supplier_id: number;
   supplier: string;
   contact: string;
+  /** WhatsApp del proveedor, solo dígitos. Vacío si no se ha guardado. */
+  phone: string;
   token: string;
   status: EstadoCompra;
   delivery_date: string;

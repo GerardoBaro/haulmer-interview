@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -110,8 +110,8 @@ export function NuevaCompra() {
     const items = elegidas.map((l) => ({ supplyId: l.id, qty: l.pedir }));
     const r = await ejecutar(
       () => enviar<Hecho & { id: number }>("/compras", { supplierId: p.id, deliveryDate, items }),
-      `Pedido enviado a ${p.contact}`,
-      // El proveedor ya fue avisado, así que se cancela en vez de borrarse.
+      `Pedido creado. Avísale a ${p.contact}`,
+      // El enlace ya existe y se pudo compartir, así que se cancela en vez de borrarse.
       ({ id: compra }) => ({ texto: "Cancelar", alTocar: () => ejecutar(() => enviar(`/compras/${compra}/cancelar`), "Pedido cancelado") }),
     );
     if (r) navegar(`/compras/${r.id}`);
@@ -152,6 +152,8 @@ export function NuevaCompra() {
   );
 }
 
+const avisoComoMensaje = (p: Compra, enlace: string) => `Hola, ${p.contact}. Jazmín Azul te envió un pedido. Confírmalo aquí:\n${enlace}`;
+
 const pedidoComoMensaje = (p: Compra) =>
   [
     `Hola, ${p.contact}. Pedido de Jazmín Azul:`,
@@ -182,6 +184,42 @@ const Paso = ({ titulo, children }: { titulo: string; children: ReactNode }) => 
 );
 const Mensaje = ({ children }: { children: ReactNode }) => <p className="w-full rounded-lg bg-card px-4 py-3.5 wrap-anywhere whitespace-pre-line">{children}</p>;
 const Botones = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap gap-2">{children}</div>;
+
+/** Abre WhatsApp con el aviso escrito. Lo envía la persona, desde su propio número. */
+function AbrirWhatsApp({ p, enlace }: { p: Compra; enlace: string }) {
+  const { ocupado, ejecutar } = useAccion();
+  const [phone, setPhone] = useState<string | null>(null);
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (await ejecutar(() => enviar(`/proveedores/${p.supplier_id}`, { phone }, "PATCH"), phone ? "Número guardado" : "Número borrado")) setPhone(null);
+  };
+  return (
+    <>
+      {p.phone && (
+        <Button
+          variant={p.status === "sent" ? "default" : "outline"}
+          nativeButton={false}
+          render={<a href={`https://wa.me/${p.phone}?text=${encodeURIComponent(avisoComoMensaje(p, enlace))}`} target="_blank" rel="noreferrer" />}
+        >
+          Abrir en WhatsApp
+        </Button>
+      )}
+      <Button variant="outline" onClick={() => setPhone(p.phone && `+${p.phone}`)}>
+        {p.phone ? "Cambiar número" : "Agregar número de WhatsApp"}
+      </Button>
+      {phone !== null && (
+        <Dialogo titulo={`WhatsApp de ${p.contact}`} cerrar={() => setPhone(null)}>
+          <form className="flex flex-col gap-4" onSubmit={guardar}>
+            <Campo etiqueta="Número" type="tel" placeholder="+56 9 1234 5678" value={phone} maxLength={24} onChange={(e) => setPhone(e.target.value.trimStart())} />
+            <Button type="submit" disabled={ocupado || (!phone && !p.phone)}>
+              Guardar número
+            </Button>
+          </form>
+        </Dialogo>
+      )}
+    </>
+  );
+}
 
 function Tabla({ p }: { p: Compra }) {
   const recibido = p.status === "received" || p.status === "closed";
@@ -287,8 +325,9 @@ export function VerCompra() {
               {enlace}
             </a>
           </Mensaje>
-          <Detalle>Envío por WhatsApp simulado. El enlace sí funciona: ábrelo para responder como proveedor.</Detalle>
+          <Detalle>WhatsApp se abre con este mensaje escrito y tú lo envías. En el prototipo, el enlace solo abre en este computador.</Detalle>
           <Botones>
+            <AbrirWhatsApp p={p} enlace={enlace} />
             <Copiar texto={enlace}>Copiar enlace</Copiar>
             <Copiar texto={pedidoComoMensaje(p)}>Copiar pedido como mensaje</Copiar>
             <Button variant="outline" onClick={() => setAnotando(true)}>

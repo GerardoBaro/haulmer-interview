@@ -42,7 +42,7 @@ El panel **Demo**, abajo a la izquierda, cambia de persona y reinicia los datos.
 
 <img src="docs/img/proveedor.png" alt="Página del proveedor en el teléfono" width="280">
 
-**Qué es simulado:** la factura de Openfactura, el envío por WhatsApp, los cobros y Uber Direct. La página del proveedor funciona de verdad.
+**Qué es simulado:** la factura de Openfactura, los cobros y Uber Direct. La página del proveedor funciona de verdad. WhatsApp se abre con el mensaje listo y lo envía una persona; como todo corre en local, el enlace solo abre en el mismo computador.
 
 ## Decisiones principales
 

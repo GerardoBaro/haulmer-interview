@@ -174,6 +174,7 @@ El **panel del dueño** crece con los niveles: primero gasto, precios y cumplimi
 
 - Cada enlace es difícil de adivinar, muestra un solo pedido y deja de aceptar cambios cuando se recibe la mercadería.
 - Si el proveedor cambia algo, el dueño ve la diferencia y la acepta o cancela el pedido.
+- El aviso sale del número del restaurante, que el proveedor ya conoce: CoWorker abre WhatsApp con el texto escrito (`wa.me`). No sabe si se envió. Automatizarlo con la API oficial de Meta exige una cuenta de empresa, una plantilla aprobada y permiso del proveedor, y se paga por mensaje.
 - Si prefiere contestar por chat, el dueño anota la respuesta a mano.
 
 **Pérdidas de insumos.** Son parte normal de la operación: una lechuga se pudre, un frasco se quiebra. Hay tres casos distintos:
@@ -205,11 +206,11 @@ Partimos con el promedio de ventas por día de la semana. Es fácil de explicar 
 | Pago con AndCo. y financiamiento | Son los pasos siguientes de la integración |
 | Reclamo automático de facturas | Tiene efectos legales, así que lo decide una persona |
 
-En el prototipo, la página del proveedor funciona de verdad; Openfactura y el envío por WhatsApp se simulan, y toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
+En el prototipo, la página del proveedor funciona de verdad; Openfactura se simula y WhatsApp se abre con el mensaje listo para que el dueño lo envíe. Toda la interfaz está en español. En el producto, el dueño podría usarla en chino.
 
 ### Qué se construyó y qué se puede mejorar
 
-El **flujo del nivel 1 funciona de principio a fin**, con Openfactura y el envío por WhatsApp simulados. Le faltan el aviso de cuándo volver a comprar y el panel de gasto y cumplimiento por proveedor. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
+El **flujo del nivel 1 funciona de principio a fin**, con Openfactura simulado y el aviso por WhatsApp enviado a mano. Le faltan el aviso de cuándo volver a comprar y el panel de gasto y cumplimiento por proveedor. El **nivel 2 es una versión delgada**: demuestra que ventas, recetas, inventario y compras se conectan, pero le falta para usarse en un restaurante real.
 
 | Tema del nivel 2 | Hoy en el prototipo | Qué mejorar |
 | --- | --- | --- |
