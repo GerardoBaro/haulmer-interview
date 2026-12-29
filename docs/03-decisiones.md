@@ -61,12 +61,21 @@ Es nuestra lectura de la norma, no una opinión legal. Por eso la 2 no se descar
 
 No es otro canal para escribirle al proveedor. Si solo enviara mensajes, WhatsApp ya bastaría.
 
+### La base: el pedido asistido
+
+Todo restaurante tiene que comprar. Si CoWorker lo ayuda a armar el pedido, cada compra hecha ahí deja un dato útil, sin pedirle al dueño que registre algo aparte: **qué insumos usa, a quién le compra, cuánto y cada cuánto**.
+
+Ese es el conocimiento mínimo que la app asegura, aunque el restaurante no use TUU, no tome pedidos en CoWorker ni haya cargado sus recetas. Lo demás se suma encima.
+
+**Su límite:** el pedido muestra lo que se quiso comprar, no lo que llegó ni lo que se consumió. Para eso hacen falta la recepción, las ventas, las recetas y los conteos. Tampoco muestra las compras hechas por fuera.
+
 ### Qué se puede hacer con cada dato
 
 El valor crece a medida que se conectan las partes. Cada restaurante parte con lo que tiene:
 
 | Si el restaurante | CoWorker sabe | Y puede |
 | --- | --- | --- |
+| Pide a sus proveedores con CoWorker (**la base**) | Qué insumos pide, a quién, cuánto y cada cuánto | Repetir y ajustar pedidos, y avisar cuando toca comprar |
 | Recibe facturas en Openfactura | Qué compró, a quién y a qué precio | Avisar alzas de precio y cobros que no calzan |
 | Cobra con TUU | Cuánto vende y a qué hora | Comparar el gasto en compras con la venta |
 | Toma sus pedidos en CoWorker | Qué platos vende cada día | Estimar la demanda por plato |
